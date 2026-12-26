@@ -1,2 +1,2 @@
-// A release can also carry its complete set of assets in a single local HTML file.
-export const asset=path=>globalThis.jingshanFiles?.[path]??path
+// A project site may be mounted under a path such as /jingshan-park-3d/.
+export const asset=path=>(import.meta.env?.BASE_URL??'/')+path.replace(/^\//,'')

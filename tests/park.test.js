@@ -7,6 +7,9 @@ import {stops} from '../src/stops.js'
 import {architecture} from '../src/architecture.js'
 import {terrain,surroundings} from '../src/landscape.js'
 import {navigation} from '../src/navigation.js'
+import {makeTrails,enRoute} from '../src/trails.js'
+import {pathCorners} from '../src/path-corners.js'
+import {axisProfiles} from '../src/palace.js'
 const json=path=>JSON.parse(fs.readFileSync(path))
 const data=json('public/data/park.json')
 const park=makePark(data)
@@ -96,4 +99,40 @@ test('camera logic with simulated inputs, including south vista, map jump, orbit
   nav.toggleTour();ticks(280);assert.equal(nav.state().idx,10)
   nav.stop();assert.equal(nav.state().tour,false);assert.ok(redraw>300)
   nav.go(-1);ticks(50);assert.equal(nav.state().idx,stops.length-1)
+  const [axis]=makeTrails(park)
+  nav.follow(axis,2,false);nav.pace();ticks(1)
+  const old=nav.state().journey
+  nav.explore(16);ticks(50)
+  assert.equal(nav.state().excursion,old)
+  assert.equal(nav.state().idx,16)
+  assert.ok(!nav.state().journey)
+  nav.rejoin();ticks(1)
+  assert.equal(nav.state().excursion,null)
+  assert.equal(nav.state().journey,old)
+  assert.equal(old.distance,axis.visits[2].d)
+  assert.equal(old.speed,2)
+  assert.equal(old.playing,false)
+  nav.explore(15);nav.dismiss();nav.rejoin()
+  assert.ok(!nav.state().journey&&!nav.state().excursion)
+})
+test('stair flights share corner cuts and a level four-way summit approach',()=>{
+  const [axis]=makeTrails(park)
+  const joins=pathCorners(park.segments)
+  for(const [s,j] of joins)j.forEach(c=>{
+    const q=joins.get(c.other).find(k=>k?.other===s)
+    assert.ok(q)
+    assert.ok(Math.abs(Math.hypot(c.x,c.z)-Math.hypot(q.x,q.z))<.001)
+    assert.ok(c.reach<=s.L/2)
+  })
+  const heights=[244,245,246,247].map(d=>axis.sample(d).y)
+  assert.ok(Math.max(...heights)-Math.min(...heights)<.1)
+  assert.match(enRoute(axis.visits[1],axis.visits[2],66),/左转/)
+  assert.match(enRoute(axis.visits[1],axis.visits[2],242),/万春亭东侧/)
+})
+test('all named axial hall profiles map to distinct positions south of Shenwu Gate',()=>{
+  const names=data.outside.filter(([x,z])=>Math.abs(x)<14&&z>310&&z<1230).sort((a,b)=>a[1]-b[1]).map(m=>m[4])
+  assert.deepEqual(names.filter(n=>Object.hasOwn(axisProfiles,n)),Object.keys(axisProfiles))
+  assert.equal(data.skyline.length,37)
+  assert.equal(data.palaceWalls.length,347)
+  assert.ok(data.palaceWalls.some(([k])=>k===639108975))
 })

@@ -30,12 +30,28 @@
 ## 地图和高程如何进入场景
 
 1. 从 OpenStreetMap 取三块 WGS84 数据。[景山及邻里](https://api.openstreetmap.org/api/0.6/map?bbox=116.382,39.918,116.399,39.931)、[故宫](https://api.openstreetmap.org/api/0.6/map?bbox=116.384,39.909,116.397,39.918)、[北海](https://api.openstreetmap.org/api/0.6/map?bbox=116.374,39.917,116.382,39.931)分别保存在 [research/raw](../research/raw)。在线接口会随地图编辑变化，本仓库保留当次快照。[OSM 署名和 ODbL 授权](https://www.openstreetmap.org/copyright)
-2. [提取脚本](../scripts/map.py)以万春亭轮廓顶点的平均坐标 116.39049335°E、39.92352285°N 为原点，投影到局部米制平面，旋转约 2.22° 贴合中轴。X 朝东侧，Z 朝南侧。园区按空间窗口筛选，保留 54 条建筑、68 条道路（其中 20 条标记为台阶）、13 条墙线和 6 块铺地。场景另加 11 条推定通道，类型为 `inferred`。
+2. [提取脚本](../scripts/map.py)以万春亭轮廓顶点的平均坐标 116.39049335°E、39.92352285°N 为原点，投影到局部米制平面，旋转约 2.22° 贴合中轴。X 朝东侧，Z 朝南侧。园区按空间窗口筛选，保留 54 条建筑、68 条道路（其中 20 条标记为台阶）、13 条墙线和 6 块铺地。场景另加 20 条推定通道，类型为 `inferred`。
 3. [Mapzen Terrarium 瓦片](https://s3.amazonaws.com/elevation-tiles-prod/terrarium/13/6744/3103.png)在当地的像素间距约 15 米。按 15 米间距采样为 37 × 21 的网格。山体用约七成山脊曲线、三成归一化高程再加局部变化，约束台地高度、沿路修平。最终 1 米网格是渲染插值间距。原始数据无法分辨单级台阶或小段挡墙。[AWS 数据集](https://registry.opendata.aws/terrain-tiles/) · [Mapzen 来源说明](https://www.mapzen.com/rights/)
-4. 提取的周边数据有 1,869 条建筑记录和 89 条道路记录，渲染时再次筛选、简化，另补主要门楼、殿宇、白塔和天际线。林木、地面材质与树种分布按画面构造。天空采用 [Poly Haven](../public/licenses/assets.txt) 的 Qwantani 系列，未在北京现场采光。
+4. 提取的周边数据有 1,870 条建筑记录和 89 条道路记录，渲染时再次筛选、简化，另补主要门楼、殿宇、白塔和天际线。林木、地面材质与树种分布按画面构造。天空采用 [Poly Haven](../public/licenses/assets.txt) 的 Qwantani 系列，未在北京现场采光。
 
 已有[景山数字化采集的报道](https://news.sina.com.cn/o/2023-04-03/doc-imypccqf0098280.shtml)，本项目未取得这批测绘点云。林下地形、细小支路、单体建筑开间进深和真实遮挡都需要进一步实测。验证时应先比同一视点的轮廓和遮挡，再调曝光与色彩。
 
+## 从园门到山顶
+
+- [北京旅游网的两条线路](https://www.visitbeijing.com.cn/article/47cOfuh40kQ)给出了南门登顶、西门起步穿越五亭等走法。[北京市政府的游览指南](https://english.beijing.gov.cn/specials/parktours/guidevisitors/jingshanpark/)提供东麓、五亭和山北院落的串联次序。本项目自行安排四条预览路线，山下古建是为少爬坡设计的组合。参考[公园管理中心的园门介绍](https://gygl.beijing.gov.cn/whgy/whgy_wsgc/201912/t20191206_885562.html)和[万春亭四望](https://www.visitbeijing.com.cn/article/4EyWrKdsnm4)设置进出方向和眺望点。
+- [路线定义](../src/trails.js)保留所走的 OSM 道路编号和局部起止点。配图上的虚线表示接驳、绕行或没有相应步道折线的片段。中轴、五亭、山下、串游四条线中，这些片段分别约 44、215、66、255 米。长度按投影平面相加，未叠加台阶的竖向高度。起终点取便于观察的门内外位置。地图点位和提示只适合行前熟悉环境。
+- [来访时间](../src/visit-time.js)取北京时间。开放时段依据[公园管理中心旺季公告](https://gygl.beijing.gov.cn/xxgk/xxgk_gyxx/202403/t20240329_3605792.html)和[淡季公告](https://gygl.beijing.gov.cn/xxgk/xxgk_gyxx/202311/t20231115_3301944.html)。寿皇殿、观德殿等院落常规周一闭院，法定节假日、维修、预约和特别开放请向[景山公园](https://www.bjjspark.cn/)确认。
+- [时间估算](../src/schedule.js)把每条线的预设时长按水平距离、上坡、下坡和各站短暂停留分摊。抵达时段按五分钟向两侧取整。院落风险按到达牌楼与正殿的时间提示，未测量售检票位置及排队时间。选「按日落安排」会根据 [SunCalc](https://github.com/mourner/suncalc) 在万春亭坐标的计算值，预留傍晚柔光前登顶的时间，并把等待日落计入后续行程。实际光照受天气和遮挡影响。三维版的三种天光是固定美术预设，不跟日期联动。
+- 参照[公园管理中心](https://gygl.beijing.gov.cn/mlgy/mlgy_lsmy/201911/t20191129_732675.html)区别明思宗殉国处原槐与后来的树木。路况相册按地形分组，照片可能来自同类路段、不同季节。观德殿一站的实拍仅到观德门外。50 张预览图保留原始署名、拍摄年、文件页和许可，见[展示清单](../public/licenses/photos.txt)。当前没有连续全景采集。
+
+## 山顶向外看
+
+[故宫北城墙与屋顶](../src/palace.js)结合地图和故宫博物院建筑资料。神武门采用五开间、三券门洞、重檐庑殿顶，以馆方总高约 31 米为参照。[神武门](https://www.dpm.org.cn/explore/building/236456.html) · [钦安殿](https://www.dpm.org.cn/explore/building/236494.html) · [坤宁门](https://www.dpm.org.cn/explore/building/236582.html)
+
+内廷采用[坤宁宫](https://www.dpm.org.cn/explore/building/236487.html)、[交泰殿](https://www.dpm.org.cn/explore/building/236467.html)、[乾清宫](https://www.dpm.org.cn/explore/building/236472.html)和[乾清门](https://www.dpm.org.cn/explore/building/236473.html)的屋顶形制。外朝对照[保和殿](https://www.dpm.org.cn/explore/building/236434.html)、[中和殿](https://www.dpm.org.cn/explore/building/236464.html)、[太和殿](https://www.dpm.org.cn/explore/building/236465.html)与[太和门](https://www.dpm.org.cn/explore/building/236439.html)。高程基准、檐口轮廓、彩画和配殿均有近似。中和殿取 [OSM 关系 8854349](https://www.openstreetmap.org/relation/8854349) 唯一外环。保留了 347 条院墙、侧墙和城墙记录，其中神武门两侧与角楼的四条记录由单独模型表现。
+
+周边建筑中有 393 条附带高度、屋顶、楼层或墙体属性。国贸方向使用[单独的 OSM 范围](https://api.openstreetmap.org/api/0.6/map?bbox=116.444,39.903,116.465,39.918)，[提取脚本](../scripts/skyline.py)将其中 37 条塔楼的平面位置、尺度和高度信息存为[简化数据](../research/raw/guomao.json)。中国尊外形参考 [KPF](https://www.kpf.com/news/citic-tower-is-one-of-beijings-most-significant-contemporary-buildings-says-dezeen)。塔楼之间、地图边界外的城区为示意体量，树高、视线和雾效只能表现大致层次。
+
 ## 离线复现
 
-在项目根目录安装 [Python 依赖](../scripts/requirements.txt) 后，可用 `python3 scripts/map.py` 重建场景数据，用 `python3 scripts/gallery.py` 重建图库和署名。两者只读本地输入。另有 `scripts/commons.py` 用于联网更新，直接运行会改写元数据快照，传入一个或多个页面 ID 则只下载相应的许可匹配缩略图。更新时要重新核查作者字段和许可。
+在项目根目录安装 [Python 依赖](../scripts/requirements.txt) 后，可用 `python3 scripts/map.py` 重建场景数据，用 `python3 scripts/gallery.py` 重建图库和署名。运行 `python3 scripts/visitor_photos.py` 可核验预览照片并更新署名。三者默认只读本地输入。另有 `scripts/commons.py` 用于联网更新，直接运行会改写元数据快照，传入一个或多个页面 ID 则只下载相应的许可匹配缩略图。更新时要重新核查作者字段和许可。

@@ -4,7 +4,8 @@
 <meta charset="UTF-8">
 <meta name="theme-color" content="#23332e">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>景山公园 · 三维漫游</title>
+<title>景山公园 · 三维游览与路线预览</title>
+<meta name="description" content="提前走一遍北京景山。比较四条游线，从五亭、南门与寿皇殿看沿途实拍，选择游览路线。">
 <link rel="icon" href="/seal.svg">
 <link rel="stylesheet" href="/src/style.css">
 </head>
@@ -16,6 +17,7 @@
     <img src="/seal.svg" alt=""><span>景山公园<small>JINGSHAN PARK</small></span>
   </button>
   <nav aria-label="显示设置">
+    <button class="glass" id="tips" data-icon="clock" aria-label="行前指南" title="行前指南"><span>行前指南</span></button>
     <div id="weather-wrap">
       <button class="glass" id="weather" aria-expanded="false"></button>
       <div class="menu" id="lights" hidden></div>
@@ -25,21 +27,38 @@
   </nav>
 </header>
 <main>
+  <div id="rejoin" class="glass" hidden>
+    <button id="back-trip"></button><button id="drop-trip" data-icon="close" aria-label="结束路线"></button>
+  </div>
   <section id="spot" aria-live="polite">
-    <div id="region"></div>
+    <div class="spot-line"><div id="region"></div><button class="glass" id="lookouts" data-icon="compass">山顶四望</button></div>
     <button id="about" aria-label="了解此景点" title="查看景点介绍"><h1></h1><i data-icon="info"></i></button>
     <div id="eng"></div>
+    <div id="trail-hint" hidden></div>
     <div id="sequence">
       <button data-icon="left" class="round" id="prev" aria-label="上一景"></button>
       <div id="number"></div>
       <button data-icon="right" class="round" id="next" aria-label="下一景"></button>
+      <button id="photos" aria-label="查看景点实拍"><img alt=""><span>实拍</span></button>
     </div>
   </section>
   <div id="dock" class="glass">
-    <button id="map" data-icon="map">游览地图</button><span></span>
-    <button id="walk" data-icon="walk">步行漫游</button><span></span>
-    <button id="tour" data-icon="play">自动巡游</button>
+    <button id="routes" data-icon="route">游览路线</button>
+    <button id="map" data-icon="map">地图</button><span></span>
+    <button id="walk" data-icon="walk">步行</button><span></span>
+    <button id="tour" data-icon="play">巡游</button>
   </div>
+  <section id="journey" class="glass" aria-label="沿路预览" hidden>
+    <div class="transport">
+      <button id="play-trip" aria-label="开始沿路预览"></button>
+      <div>
+        <button id="trip-map" title="路线详情"></button>
+        <input id="trip-position" type="range" min="0" max="100" step="any" aria-label="路线进度">
+      </div>
+      <button id="pace" aria-label="切换预览速度"></button>
+      <button id="end-trip" data-icon="close" aria-label="退出路线" title="退出路线"></button>
+    </div>
+  </section>
   <button id="minimap" aria-label="打开全园地图" title="打开全园地图">
     <canvas width="400" height="400" id="radar"></canvas><span>N</span>
   </button>
@@ -51,9 +70,9 @@
 </main>
 <button class="round glass" id="show" title="显示界面 (H)" aria-label="显示界面" data-icon="eye"></button>
 <div id="toast" role="status" hidden></div>
-<dialog id="panel"><button data-icon="close" id="close" aria-label="关闭面板"></button><article></article></dialog>
+<dialog id="panel" aria-labelledby="panel-title"><button data-icon="close" id="close" aria-label="关闭面板"></button><article></article></dialog>
 <a id="credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>
-<div id="loading"><img src="/seal.svg" alt=""><b>景山公园</b><small>JINGSHAN PARK</small><div></div><p>正在载入山水与建筑</p></div>
+<div id="loading"><img src="/seal.svg" alt=""><b>景山公园</b><small>JINGSHAN PARK</small><div></div><p>正在载入山水与建筑</p><a id="quick-start" href="?lite=1">先看图文路线</a></div>
 <script type="module" src="/src/main.js"></script>
 </body>
 </html>

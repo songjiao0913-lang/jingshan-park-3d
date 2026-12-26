@@ -1,9 +1,6 @@
 import * as T from 'three'
-export const TAU = 2*Math.PI
-export const mix = (a,b,t)=>a+(b-a)*t
-export const clamp = (x,a=0,b=1)=>Math.max(a,Math.min(b,x))
-export const smooth = (a,b,x)=>{ const t=clamp((x-a)/(b-a)); return t*t*(3-2*t) }
-export const rng = seed=>()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
+import {TAU} from './math.js'
+export {TAU,clamp,smooth,mix,rng} from './math.js'
 const colors=new Map()
 export function rgb(c){
   if(c.isColor) return c
@@ -17,7 +14,14 @@ export const tauPoint=(x,z,r,a)=>[x+Math.sin(a)*r,z+Math.cos(a)*r]
 export class Batch{
   constructor(){
     this.pos=[];this.cols=[];this.uv=[];this.idx=[]
+    this.coatings=[]
     this.x=0;this.z=0;this.y=0;this.a=0;this.s=0;this.c=1
+  }
+  get count(){return this.pos.length/3}
+  // Three bytes per vertex on buildings only. Pattern 1 is a ceramic tile
+  // surface, 2 brickwork, 3 paving, 4 distant urban windows.
+  coat(from,roughness,opening=1,pattern=0){
+    this.coatings.push([from,this.count,Math.round(roughness*255),Math.round(opening*255),pattern])
   }
   place(x,y,z,a,draw){
     const state=[this.x,this.y,this.z,this.a,this.s,this.c]
@@ -98,11 +102,19 @@ export class Batch{
     geo.setAttribute('position',new T.Float32BufferAttribute(this.pos,3))
     geo.setAttribute('color',new T.Float32BufferAttribute(this.cols,3))
     geo.setAttribute('uv',new T.Float32BufferAttribute(this.uv,2))
+    if(mat.userData.surface){
+      const bytes=new Uint8Array(3*this.count)
+      for(let i=0;i<bytes.length;i+=3){bytes[i]=211;bytes[i+1]=238}
+      for(const [from,to,rough,sky,pattern] of this.coatings){
+        for(let i=from*3;i<to*3;i+=3){bytes[i]=rough;bytes[i+1]=sky;bytes[i+2]=pattern}
+      }
+      geo.setAttribute('surface',new T.BufferAttribute(bytes,3,true))
+    }
     geo.setIndex(this.idx);geo.computeVertexNormals();geo.computeBoundingSphere()
     const mesh=new T.Mesh(geo,mat)
     mesh.castShadow=cast;mesh.receiveShadow=receive
     parent.add(mesh)
-    this.pos=[];this.cols=[];this.uv=[];this.idx=[]
+    this.pos=[];this.cols=[];this.uv=[];this.idx=[];this.coatings=[]
     return mesh
   }
 }

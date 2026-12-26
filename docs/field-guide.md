@@ -62,4 +62,4 @@
 
 1. 锁住机位、视场角和参考照片，先比轮廓，再比颜色。正面、侧面和脚下各取一张。
 2. 先把太阳、投影、天空和材质反射的方向统一。再调整釉瓦、石材、漆木的粗糙度，最后校准雾与曝光。参考 [Three.js 材质](https://threejs.org/docs/pages/MeshStandardMaterial.html)、[环境光照](https://threejs.org/docs/pages/Scene.html)和 [PMREM](https://threejs.org/docs/pages/PMREMGenerator.html)。
-3. 以 11 个固定机位复查远、中、近遮挡，单独走一遍山门和转角。在窄屏查构图，记录性能和图形设备。离线几何测试不能代替画面验收。
+3. 以 18 个固定机位复查远、中、近遮挡，单独走一遍山门和转角。在窄屏查构图，记录性能和图形设备。离线几何测试不能代替画面验收。

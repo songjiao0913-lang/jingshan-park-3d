@@ -1,54 +1,70 @@
-# 景山公园 · 三维漫游
+# 景山公园 · 三维游览与行前选路
 
-沿北京中轴线，从万春亭望向故宫，沿山脊走过五座亭子，再转到山北的寿皇殿。场景以当代景山的秋日为主，提供 11 个视点、步行和自动巡游。桌面与触屏共用同一套 Three.js 场景。
+[打开三维游览](https://songjiao0913-lang.github.io/jingshan-park-3d/)　·　[手机图文版](https://songjiao0913-lang.github.io/jingshan-park-3d/?lite=1&route=axis)　·　[勘景依据](docs/sources.md)　·　[案例、技术与五种叙事方案](docs/field-guide.md)
 
-![初版浏览器截图，万春亭与神武门](docs/previews/wanchun.png)
+先选从哪扇门进，再沿路看台阶、树荫和古建。到万春亭，向南看故宫，向西找北海白塔，向北顺着中轴线辨认钟鼓楼，向东看北京城。可随时在三维模型、现场照片和游览地图之间切换。
 
-[南望故宫](docs/previews/axis.png) · [富览亭](docs/previews/fulan.png) · [竖屏](docs/previews/portrait.png) · [游览图](docs/previews/map.png) · [勘景与精度说明](docs/sources.md) · [案例与五种叙事方案](docs/field-guide.md)
+[![从万春亭望向神武门，浏览器中的 Three.js 实时场景](docs/previews/guide.jpg)](https://songjiao0913-lang.github.io/jingshan-park-3d/)
 
-## 本地体验
+## 先选一条路线
 
-在已安装 Node.js 和 npm 的环境中，从项目根目录运行以下命令。开发时使用 Node.js 26、Vite 8 和 Three.js r182。
+| 从这里出发 | 进园与出园 | 值得停下来的地方 | 模型估算 | 预计用时 |
+| --- | --- | --- | ---: | ---: |
+| [中轴登高](https://songjiao0913-lang.github.io/jingshan-park-3d/?route=axis) | 南门 → 西门 | 绮望楼、万春亭、寿皇殿牌楼 | 740 米 | 30–50 分钟 |
+| [山脊五亭](https://songjiao0913-lang.github.io/jingshan-park-3d/?route=ridge) | 西门 → 东门 | 富览、辑芳、万春、观妙、周赏，东麓古槐 | 880 米 | 45–75 分钟 |
+| [山下古建](https://songjiao0913-lang.github.io/jingshan-park-3d/?route=garden) | 东门 → 西门 | 观德门外、寿皇殿牌楼、寿皇殿 | 870 米 | 35–60 分钟 |
+| [全园串游](https://songjiao0913-lang.github.io/jingshan-park-3d/?route=grand) | 南门 → 东门 | 东麓古槐、山脊五亭、寿皇殿 | 1.9 公里 | 80–120 分钟 |
+
+寿皇殿院落未开放时，可选[山下古建院外线](https://songjiao0913-lang.github.io/jingshan-park-3d/?route=garden&court=outside)或[全园串游院外线](https://songjiao0913-lang.github.io/jingshan-park-3d/?route=grand&court=outside)。山下走法避开登山石阶，仍可能有门槛或台阶，未做全程无障碍核验。
+
+![中轴登高的纸色路线图、相对高差与停靠站](docs/previews/route.jpg)
+
+1. 点「游览路线」比较进出门、预计用时和相对高差。地图上的数字和下方站名都能点。实线对应公开地图的道路，虚线为推定连接。
+2. 选「设置入园时间」，填写日期和北京时间。想在万春亭等日落，可点「按日落安排」。系统根据预计登顶、等候、离园和院落常规开放时间提示冲突。时长含短暂停留，排队和长时间拍摄需另留时间。
+3. 点「看路况」或站点旁的相机看现场照片。点「开始预览」沿路前进，可拖动进度、切换速度、暂停环看。速度为动画速度。开启减少动态效果时默认停在起点。
+4. 到中峰打开「山顶四望」，选方向查看远景。看完可点左上角的路线名，回到刚才的位置。用「复制路线」保留日期、入园时间和院外选择，发送给同行人。
+
+| 手机选路 | 从南门看山顶 | 辑芳亭下的三维视角 | 辑芳亭现场照片 |
+| --- | --- | --- | --- |
+| ![选路](docs/previews/phone.jpg) | ![南门](docs/previews/walk-south.jpg) | ![辑芳亭模型](docs/previews/phone-vista.jpg) | ![辑芳亭实拍，EditQ，CC BY-SA 4.0](docs/previews/photo.jpg) |
+
+[南望故宫](docs/previews/palace.jpg) · [林间石阶](docs/previews/forest-path.jpg) · [晴昼](docs/previews/light.jpg) · [山顶四望](docs/previews/four-views.jpg) · [初版对照](docs/previews/wanchun.png)
+
+这是独立制作的行前预览。开放、预约、限流与单向通行请以[景山公园](https://www.bjjspark.cn/)当日公告和现场指示为准。网页不采集定位，也不提供实时导航、人流或天气。
+
+## 三维场景和实景档案
+
+- 场景含 18 个视点。五亭、绮望楼、园门、牌楼、寿皇殿、观德殿、明思宗殉国处等单独建模。园内提取 54 条建筑轮廓、68 条道路、13 条墙线与 6 块铺地。20 条推定连接用于补足亭前和院门处的缺口。
+- 公开高程与山脊曲线共同拟合山体。中峰相对高度取 42.6 米，侧峰高度、树位、台阶数量和远处的天际线有推定。尚无测绘级点云、完整图纸或连续实景全景，未重建室内。详细误差和资料年代见[勘景说明](docs/sources.md)。
+- 网页从 [534 条勘景记录](research/CREDITS.md)选出 [50 张实拍](public/licenses/photos.txt)用于导览，按需载入。完整档案有 533 张本地缩略图和一条仅保留原页的记录。启动开发服务后打开[勘景图库](http://127.0.0.1:5183/research/gallery.html)，也可本地打开 [gallery.html](research/gallery.html)，按景点、方向、年份与作者筛选。
+- 夕照、晴昼、暮色是三种固定场景。写实光影采用 HDR 环境反射、釉瓦与漆木分材质、方向光软阴影、屏幕空间接触阴影、树叶透光和筒子河局部反射。按 L 可对比标准光影，功能受显卡能力影响。三维场景依赖 WebGL 2，无法初始化时会自动进入图文版。
+
+## 本地运行与验证
+
+开发环境用 Node.js 26、Vite 8 和 Three.js r182。在项目根目录运行以下命令。
 
 ```sh
 npm ci
 npm run dev
 ```
 
-用支持 WebGL 2 的浏览器打开 [景山公园](http://127.0.0.1:5183/)。端口被占时以终端显示的地址为准。场景数据、天空和材质都在仓库内，运行时无需地图密钥。
+用浏览器打开 [127.0.0.1:5183](http://127.0.0.1:5183/)。站内三维素材、照片和地图从本项目加载，无需地图服务密钥。
 
 | 操作 | 用法 |
 | --- | --- |
-| 环绕 | 拖动旋转，滚轮或双指缩放，右键拖动平移 |
-| 步行 | 选择「步行漫游」，拖动转向，WASD 或方向键移动，Shift 加速。触屏可用左下摇杆 |
-| 选景 | 左右切换，按 M 打开游览地图，也可以点「自动巡游」 |
-| 观察 | 点右上角切换夕照、晴昼、暮色。按 H 隐藏界面，R 复位，Esc 退出步行或巡游 |
+| 环绕 | 拖动旋转，滚轮或双指缩放，右键拖动平移。四个眺望点原地转向 |
+| 步行 | 点「步行」，拖动转身，WASD 或方向键行走，Shift 加速，触屏用左下摇杆 |
+| 选景 | 环绕时按左右键，M 打开地图，或选「巡游」依次看景 |
+| 路线 | 播放时拖动画面可暂停。进度条选择位置，左右切换站点，空格控制播放 |
+| 界面 | H 隐藏或恢复操作栏，R 复位，Esc 退出步行、巡游或路线 |
 
-## 实景档案
-
-启动后打开 [勘景影像档案](http://127.0.0.1:5183/research/gallery.html)，也可直接从本地打开 [gallery.html](research/gallery.html)。默认展示 33 条精选，支持按景点、方向、年份和作者筛选。534 条记录中有 533 张本地缩略图，另有 1 条只保留原页链接。点击标题可查看原始文件和授权。照片不会在漫游中加载。
-
-## 场景范围
-
-园区数据包含 54 条建筑轮廓、68 条道路线段或路径、13 条墙线、6 个铺地区域。五亭、景山门、绮望楼、寿皇殿、观德殿等重点建筑单独建模。故宫、北海及周边街区用于远眺。数据条数不能用作现场建筑或道路普查数。
-
-山体结合公开高程、文献和人工拟合。四座侧峰的高度、树位、部分路段、建筑细部及远景都有推定。未取得测绘级点云或完整建筑图纸，未复原室内。仅供虚拟游览，不能据此规划现场通行或判定历史原貌。
-
-## 项目结构与验证
-
-| 路径 | 内容 |
-| --- | --- |
-| [src/park.js](src/park.js) · [landscape.js](src/landscape.js) | 山体、路网、步行高度、周边街区和水体 |
-| [src/architecture.js](src/architecture.js) · [vendor/tiles.js](src/vendor/tiles.js) | 檐线、瓦垄、梁枋、台基、牌楼和建筑细节层级 |
-| [src/forest.js](src/forest.js) · [weather.js](src/weather.js) · [finish.js](src/finish.js) | 植被、光照、材质、天空和后期 |
-| [src/stops.js](src/stops.js) · [navigation.js](src/navigation.js) · [atlas.js](src/atlas.js) | 视点、漫游控制和地图 |
-| [public](public) · [research](research) | 运行资源、地理数据、原始资料和照片索引 |
-| [scripts](scripts) · [tests](tests) | 数据提取、图库生成、几何与交互测试、浏览器截图脚本 |
-
-`npm test` 运行离线测试。`npm run build` 校验生产编译。需要复查浏览器画面时，先启动 5183 端口的开发服务，确保 Playwright 配有 Chromium，再执行 `npm run check:browser`。截图保存在本机 `.test/`，需要人工核对。上方预览记录了初版开发过程。
+- `npm test` 运行地形、道路、交叉口、台阶、日程、照片和画面相关的自动测试。路线测试按 25 厘米间距检查模型内的可走性、眼高与躯干位置，按 10 厘米间距检查镜头转角。透明树叶与实际人流不在碰撞测试内。
+- `npm run build` 生成使用相对地址的静态网页。`main` 保留源码、研究档案和测试，`gh-pages` 只存放生成的站点和许可文件。
+- 有 Playwright Chromium 和本地开发服务时，`npm run check:guide` 验证 9 种屏幕尺寸、图文路线、分享、无 WebGL 回退和三维交互。可通过 `JINGSHAN_URL` 指定本地正式版子目录，`LITE_ONLY=1` 跳过三维渲染部分。`npm run check:browser` 另存多机位截图至 `.test/`，供人工核对。
+- 数据复现方式见[勘景文档](docs/sources.md)。[trails.js](src/trails.js) 管理线路与转向，[journey.js](src/journey.js) 管理沿途镜头，[schedule.js](src/schedule.js) 计算各站时段。[park.js](src/park.js)、[landscape.js](src/landscape.js)、[architecture.js](src/architecture.js) 和 [palace.js](src/palace.js) 处理地形与建筑。[daylight.js](src/daylight.js)、[weather.js](src/weather.js)、[moat.js](src/moat.js) 与 [finish.js](src/finish.js) 处理材质、天光、水面及后期。
 
 ## 第三方材料
 
-- 矢量数据 © OpenStreetMap contributors，按 ODbL 1.0 提供。[数据来源和高程说明](public/licenses/geodata.txt) · [转换结果](public/data/park.json)
-- [Poly Haven 天空与材质](public/licenses/assets.txt) 使用 CC0。引擎和瓦作适配分别保留 [Three.js](public/licenses/three.txt) 与 [Felix Yang / Vitrine](public/licenses/vitrine.txt) 的 MIT 许可。
-- [照片与图件逐张署名和许可](research/CREDITS.md)。各项作品适用各自的授权条件。
+- 矢量数据 © OpenStreetMap contributors，按 ODbL 1.0 提供。[数据来源和高程说明](public/licenses/geodata.txt) · [转换后的数据](public/data/park.json)
+- [Poly Haven 天空与材质](public/licenses/assets.txt) 使用 CC0。项目保留 [Three.js](public/licenses/three.txt)、[Felix Yang / Vitrine](public/licenses/vitrine.txt) 和 [SunCalc](public/licenses/suncalc.txt) 的许可。
+- [实拍及缩略图署名](public/licenses/photos.txt) · [档案逐图署名和许可](research/CREDITS.md)。截图中的现场照片来自 Han Zheng、EditQ 和そらみみ等摄影者，具体署名与授权见各自的原始文件页。

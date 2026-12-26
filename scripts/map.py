@@ -3,11 +3,22 @@ from pathlib import Path
 root=Path('research/raw')
 ways={}
 nodes={}
+single_halls={}
 def tags(t):return {u.get('k'):u.get('v') for u in t.findall('tag')}
 for file in ['area','palace','beihai']:
     r=ET.parse(root/(file+'.osm'))
     for t in r.findall('node'):nodes[t.get('id')]=(float(t.get('lon')),float(t.get('lat')))
     for t in r.findall('way'):ways[int(t.get('id'))]=([n.get('ref') for n in t.findall('nd')],tags(t))
+    # Zhonghe Hall puts its name and building tag on the parent multipolygon.
+    # Inherit only complete, single-ring palace footprints, retaining the way ID.
+    for rel in r.findall('relation'):
+        d=tags(rel)
+        rings=rel.findall('member')
+        if d.get('building')=='palace' and len(rings)==1 and rings[0].get('role')=='outer' and rings[0].get('type')=='way':
+            single_halls[int(rings[0].get('ref'))]=d
+for ref,d in single_halls.items():
+    if ref in ways and ways[ref][0][0]==ways[ref][0][-1]:
+        ways[ref]=(ways[ref][0],{**d,**ways[ref][1]})
 def midpoint(coords):
     if coords[0]==coords[-1]:coords=coords[:-1]
     return [sum(k)/len(k) for k in zip(*coords)]
@@ -37,6 +48,12 @@ def height(x,z):
     return round(r*256+g+b/256-32768,2)
 dem=[[height(x,z) for x in range(-270,271,15)] for z in range(-150,151,15)]
 scene=dict(origin=[lon0,lat0],bounds=shape(ways[29201967][0]),dem=dem,roads=[],buildings=[],walls=[],yards=[],outside=[],streets=[],water=[],trees=[])
+scene['profiles']={}
+scene['palaceWalls']=[]
+scene['skyline']=[[ref,*project(lon,lat),w,d,h,f] for ref,lon,lat,w,d,h,f in json.loads((root/'guomao.json').read_text())]
+def numeric(value):
+    try: return float(value)
+    except (ValueError,TypeError):return None
 for k,c,d,x,z in objects():
     a,b,l,r=bounds(c)
     entry=dict(id=k,p=c)
@@ -54,9 +71,16 @@ for k,c,d,x,z in objects():
                 w=5.8 if wide else 2.85 if d['highway']=='steps' else 3.1
                 scene['roads'].append(dict(**entry,type=d['highway'],w=w))
     elif abs(x)<1300 and -940<z<1500:
+        # Preserve turns in the palace compounds. The bounding rectangles of
+        # folded walls would otherwise be mistaken for giant roofed buildings.
+        if (269<z<1240 and -374<x<374 and
+            (d.get('building')=='wall' or d.get('barrier')=='wall' or d.get('name','').endswith('墙'))):
+            scene['palaceWalls'].append([k,numeric(d.get('height')),c])
         if d.get('highway') in ['motorway','primary','secondary','tertiary','residential','unclassified','trunk'] and not d.get('tunnel'):
             scene['streets'].append(dict(**entry,w=6 if d['highway'] in ['residential','unclassified'] else 14))
         if d.get('building') and b-a>=3 and r-l>=3 and b-a<220 and r-l<230:
             scene['outside'].append([round((a+b)/2,1),round((l+r)/2,1),round(b-a,1),round(r-l,1),d.get('name','') if d.get('name','').endswith(('殿','门','宫','楼','阁','堂')) else '',k])
+            profile=[numeric(d.get('height')),numeric(d.get('roof:height')),d.get('roof:shape'),numeric(d.get('building:levels')),d.get('building')=='wall']
+            if any(profile):scene['profiles'][k]=profile
 print({k:len(v) for k,v in scene.items()})
 Path('public/data/park.json').write_text(json.dumps(scene,ensure_ascii=False,separators=(',',':')))

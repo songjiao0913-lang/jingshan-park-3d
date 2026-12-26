@@ -1,7 +1,10 @@
 import * as T from 'three'
 import {Batch,TAU,mix,clamp,tint,rng,smooth,rgb} from './mesh.js'
 import {peaks} from './park.js'
-import {roof,wall,plaque} from './architecture.js'
+import {roof,wall} from './architecture.js'
+import {palaceNorth,axialHall,axisProfiles} from './palace.js'
+import {skyline} from './skyline.js'
+import {pathCorners} from './path-corners.js'
 
 const stone=0xc6b499
 export function terrain(scene,park,mat){
@@ -30,59 +33,106 @@ export function terrain(scene,park,mat){
   }
   b.finish(scene,mat.tile,false)
   const rails=new Batch(),stoneSides=new Batch()
+  const corners=pathCorners(segments)
   let run=0
   for(const s of segments){
-    const {x,z,dx,dz,L,w}=s,X=dx/L,Z=dz/L
-    const sample=k=>ground(x+k*dx,z+k*dz)
-    const slope=Math.abs(sample(1)-sample(0))/L
-    const steps=s.type==='steps'||slope>.21
-    const count=Math.max(1,Math.ceil(L/(steps?.37:1.15)))
-    const hasRail=steps&&L>4&&Math.abs(sample(.5)-sample(0))>.43
-    const P=(k,d,h)=>[x+dx*k+Z*d,h,z+dz*k-X*d]
-    let previous,prevEdge
+    const {x,z,dx,dz,L,w}=s,X=dx/L,Z=dz/L,d=w*.5
+    const sample=k=>ground(x+k*X,z+k*Z)
+    const join=corners.get(s)
+    const pos=(k,offset,h)=>{
+      const bend=join[k<=L/2?0:1]
+      const t=bend?clamp(1-Math.min(k,L-k)/bend.reach):0
+      const U=t?mix(Z,bend.x/d,t):Z,V=t?mix(-X,bend.z/d,t):-X
+      return [x+X*k+U*offset,h,z+Z*k+V*offset]
+    }
+    const grade=k=>Math.abs(sample(Math.min(k+1.7,L))-sample(Math.max(k-1.7,0)))/Math.min(L,Math.min(1.7,L-k)+Math.min(1.7,k))
+    const incline=s.type==='steps'||Array.from({length:Math.ceil(L)+1},(_,i)=>grade(Math.min(L,i))).some(v=>v>.19)
+    const count=Math.ceil(L/(incline?.309:1.095))
+    let previous,prevEdge=null
+    const contactAt=p=>{
+      const q=park.nearest(p[0],p[2],s)
+      return q.seg&&join.some(j=>j.other===q.seg)?Infinity:q.dist
+    }
+    const crossing=(p,margin)=>contactAt(p)<margin
+    const pave=(p,u,v,shade)=>b.vertex(...p,0xe5daca,shade,u/2.7,v/2.7)
+    const stoneCol=0x887e70
     for(let i=0;i<count;i++){
-      const u=i/count,v=(i+1)/count
+      const u=i*L/count,v=(i+1)*L/count,mid=(u+v)*.5
+      const slope=grade(mid)
+      const steps=incline&&slope>(s.type==='steps'?.07:.186)
       const h=sample(u)+.146,H=sample(v)+.146
-      const d=w*.5
       const f=steps?Math.max(h,H):h,g=steps?f:H
-      const a=P(u,-d,f),c=P(u,d,f),l=P(v,-d,g),r=P(v,d,g)
-      const lo=run/2.7,hi=lo+L/count/2.7
-      const base=b.pos.length/3
-      const shade=steps?.97+.13*rand():1
-      for(const [p,i,j] of [[a,0,lo],[l,0,hi],[r,w/2.7,hi],[c,w/2.7,lo]])b.vertex(...p,0xffefd8,shade,i,j)
-      b.idx.push(base,base+1,base+2,base,base+2,base+3)
-      run+=L/count
-      if(steps){
-        const low=Math.min(h,H,previous??h)-.09
-        stoneSides.quad(P(u,-d,low),P(u,d,low),c,a,0xab9984)
-        if(i===count-1||f>H)stoneSides.quad(P(v,d,H-.1),P(v,-d,H-.1),l,r,0xaca293)
-        rails.beam(a,c,.026,0xe5d6bb,4)
+      const edge=(k,offset,y)=>{
+        const p=pos(k,offset,y)
+        // Sink the exposed corner into a junction so a T turn has no
+        // free-standing kerb across the continuing footpath.
+        const contact=contactAt(p)
+        if(contact<.48)p[1]=mix(ground(p[0],p[2])+.128,y,smooth(-.45,.48,contact))
+        return p
       }
-      previous=g
-      for(const dir of [-1,1]){
-        const end=P(v,d*dir,g),start=P(u,d*dir,f)
-        stoneSides.quad(start,end,P(v,d*dir,g-.9),P(u,d*dir,f-.9),0x9c8b78)
-        if(!steps)rails.beam(start,end,.068,0xcbbb9f,4)
-      }
-      if(hasRail){
-        if(i%5===0||i===count-1){
-          const k=i===count-1?1:u
-          const y=sample(k)+.22
-          const pts=[-1,1].map(dir=>P(k,dir*(d-.12),y+.86))
-          for(const [j,[px,py,pz]] of pts.entries()){
-            rails.post(px,py-1,pz,.046,1.02,0x254336,6)
-            if(prevEdge){
-              rails.beam(prevEdge[j],pts[j],.047,0x345347,6)
-              rails.beam([prevEdge[j][0],prevEdge[j][1]-.43,prevEdge[j][2]],[px,py-.43,pz],.027,0x29483a,5)
-            }
-          }
-          prevEdge=pts
+      const a=edge(u,-d,f),c=edge(u,d,f),l=edge(v,-d,g),r=edge(v,d,g)
+      const shade=steps?.78+.154*rand():1
+      const base=b.count
+      for(const [p,across,along] of [[a,0,run],[l,0,run+v-u],[pos(v,0,g),d,run+v-u],[pos(u,0,f),d,run],[r,w,run+v-u],[c,w,run]])pave(p,across,along,shade)
+      b.idx.push(base,base+1,base+2, base,base+2,base+3, base+3,base+2,base+4, base+3,base+4,base+5)
+      run+=v-u
+      if(steps||Math.abs((previous??h)-f)>.03){
+        const riser=(p,q)=>{
+          const lower=([x,y,z])=>[x,y-.33,z]
+          const k=stoneSides.count
+          stoneSides.quad(lower(p),lower(q),q,p,tint(stoneCol,shade))
+          stoneSides.coat(k,.88,.69)
+        }
+        riser(a,pos(u,0,f));riser(pos(u,0,f),c)
+        if(i===count-1||f>H){riser(r,pos(v,0,g));riser(pos(v,0,g),l)}
+        if(steps&&!crossing(pos(u,0,f),.35)){
+          rails.beam(a,pos(u,0,f),.014,0xb1a189,4)
+          rails.beam(pos(u,0,f),c,.014,0xb1a189,4)
         }
       }
+      previous=g
+      for(const side of [-1,1]){
+        const [p,q]=side<0?[a,l]:[c,r]
+        if(crossing(pos(mid,d*side,0),.03))continue
+        stoneSides.quad(p,q,pos(v,d*side,g-.84),pos(u,d*side,f-.84),0x958d7d)
+        if(incline&&slope>.081){
+          const foot=pos(u,(d-.13)*side,h+.16)
+          const head=pos(v,(d-.13)*side,H+.16)
+          const outerA=pos(u,(d+.07)*side,h+.16)
+          const outerB=pos(v,(d+.07)*side,H+.16)
+          const low=([x,y,z])=>[x,y-.41,z]
+          const top=tint(0xa89b89,.88+.12*Math.sin(Math.floor(mid/1.55)))
+          stoneSides.quad(foot,head,outerB,outerA,top)
+          stoneSides.quad(low(foot),low(head),head,foot,0x746a5e)
+          stoneSides.quad(outerA,outerB,low(outerB),low(outerA),0x897a6a)
+        }else if(!park.inCourt(p[0],p[2]))rails.beam(p,q,.047,0x918a7e,4)
+      }
+      if(!incline||L<3.4)continue
+      if(i%5===0||i===count-1){
+        const k=i===count-1?L:u,y=sample(k)+1.105
+        const pts=[-1,1].map(dir=>{
+          const p=pos(k,dir*(d-.14),y)
+          return crossing(p,.06)||slope<.085?null:p
+        })
+        for(const [j,p] of pts.entries()){
+          if(!p)continue
+          const [px,py,pz]=p
+          rails.post(px,py-1.21,pz,.041,1.22,0x244a3a,7)
+          if(prevEdge?.[j]){
+            rails.beam(prevEdge[j],p,.044,0x3f5d4e,8)
+            rails.beam([prevEdge[j][0],prevEdge[j][1]-.43,prevEdge[j][2]],[px,py-.43,pz],.024,0x394e45,5)
+          }
+        }
+        prevEdge=pts
+      }
     }
-    if(!steps)for(const u of [0,1]){
-      const y=sample(u)+.125
-      b.sheet(12,1,0xede1d2,(t,v)=>P(u+Math.cos(t*TAU)*w*.5*(1-v)/L,Math.sin(t*TAU)*w*.5*(1-v),y),1,1,1,false,(t,v)=>[Math.cos(t*TAU)*(1-v)*w/5.4,Math.sin(t*TAU)*(1-v)*w/5.4])
+    for(const k of [0,L]){
+      if(join[k===0?0:1])continue
+      b.sheet(16,2,0xede1d2,(t,v)=>{
+        const p=pos(k+Math.cos(t*TAU)*d*(1-v),Math.sin(t*TAU)*d*(1-v),0)
+        p[1]=ground(p[0],p[2])+.111
+        return p
+      },1,1,1,false,(t,v)=>[Math.cos(t*TAU)*(1-v)*w/5.4,Math.sin(t*TAU)*(1-v)*w/5.4])
     }
   }
   b.finish(scene,mat.path,false)
@@ -100,6 +150,7 @@ function island(x,z){
 }
 export function surroundings(scene,park,mat){
   const b=new Batch(), rand=rng(7916)
+  skyline(scene,park.data.skyline??[])
   b.quad([-5200,-1.6,5200],[5200,-1.6,5200],[5200,-1.6,-5200],[-5200,-1.6,-5200],0x948877)
   for(const {p,w} of park.data.streets)for(let j=1;j<p.length;j++){
     const [x,z]=p[j-1],[u,v]=p[j],L=Math.hypot(u-x,v-z)
@@ -107,31 +158,10 @@ export function surroundings(scene,park,mat){
   }
   for(const {p,id} of park.data.water)waterShape(scene,p,id===9487828?-.17:-.8,id===9487828?mat.isle:mat.water)
   b.sheet(45,45,0x515739,(u,v)=>{const x=-760+247*u,z=42-320*v;return[x,island(x,z)-.43,z]})
-  b.box(-4,.04,222,19,.58,69,0xb7aa98)
-  for(const s of [-1,1])for(let j=0;j<7;j++){
-    const x=-4+s*(47+j*50)
-    b.box(x,3.38,270,49.8,7.5,12,0x622d27)
-    b.place(x,0,270,0,()=>quickRoof(b,51,15,7,3.9,0x52535a))
-    for(let i=0;i<10;i++)b.box(x-22+i*4.9,4.15,263.86,3.86,4.65,.33,0x301f1c)
-  }
-  for(const i of [-1,1])b.box(-4+i*9,.82,222,.5,.98,69,0xecdbc3)
+  palaceNorth(scene,mat)
   b.box(-4,-.57,764,790,1,1007,0xba9c79,false)
-  for(const z of [284,1230])wall(b,[-378,z],[371,z],10.5,9)
+  wall(b,[-378,1230],[371,1230],10.5,9)
   for(const x of [-375,369])wall(b,[x,281],[x,1232],10.5,9)
-  // North facade of the Gate of Divine Prowess, as seen from the south lookout.
-  for(const x of [-14.4,-4.3,5.8]){
-    const dark=0x321e1b
-    b.box(x,2.3,275.46,5.2,5,.31,dark)
-    b.sheet(14,1,dark,(u,v)=>[x+2.59*Math.cos(Math.PI*u),4.68+2.5*Math.sin(Math.PI*u)*v,275.29])
-    b.pipe(Array.from({length:15},(_,i)=>[x+2.66*Math.cos(Math.PI*i/14),4.67+2.56*Math.sin(Math.PI*i/14),275.15]),.18,stone,6)
-  }
-  b.box(-4.3,9.1,275.25,40,2.8,.24,0xeee1cd)
-  b.box(-4.3,10.82,275.37,48,.95,.42,stone)
-  plaque(scene,'故宫博物院',-4.3,8.9,275.06,Math.PI,12.6,2.47)
-  for(let j=-9;j<=9;j++){
-    b.box(-4.3+j*2.23,11,275,.23,1.77,.26,stone)
-    b.box(-4.3+j*2.23,14.78,278.24,.38,6.32,.54,0xb5432b)
-  }
   for(const x of [-370,363])for(const z of [287,1227]){
     b.place(x,10,z,0,()=>{
       for(let i=0;i<3;i++){
@@ -142,27 +172,75 @@ export function surroundings(scene,park,mat){
   }
   // Distant roof silhouettes follow OSM building extents. Skip large bounding boxes
   // for terraces with individual halls already mapped within their outlines.
+  const wallIds=new Set()
+  for(const [id,height,points] of park.data.palaceWalls){
+    wallIds.add(id)
+    // The two stretches beside Shenwu Gate and both corner platforms are
+    // already built in detail by palaceNorth and the watchtowers above.
+    if([156145604,156146621,156148328,156148390].includes(id))continue
+    const h=clamp(height??(id===639108975||id===639108976?7.8:4.72),2.8,10.6)
+    for(let i=1;i<points.length;i++){
+      const [x,z]=points[i-1],[u,v]=points[i]
+      const length=Math.hypot(u-x,v-z)
+      if(length<.94)continue
+      b.place((x+u)/2,0,(z+v)/2,-Math.atan2(v-z,u-x),()=>{
+        b.box(0,(h-1)*.5,0,length+.42,h,.98,0xa33c27,false)
+        b.box(0,h-.51,0,length+.61,.48,1.69,0xc48431,false)
+        b.box(0,h-.12,0,length+.59,.39,.57,0xdf9432,false)
+      })
+    }
+  }
   for(const [x,z,w,d,name,id] of park.data.outside){
+    if(wallIds.has(id))continue
     const palace=x> -375&&x<370&&z>270&&z<1240
-    const hero=palace&&Math.abs(x)<14&&name
-    if(id===561193504||z>255&&z<270&&Math.abs(x)<113||d*w>4200&&!hero||palace&&!name&&((Math.abs(x)<19&&d>21)||(Math.min(d,w)>37)))continue
+    const hero=palace&&Math.abs(x)<14&&Object.hasOwn(axisProfiles,name)
+    if(id===561193504||id===638741722||z>255&&z<270&&Math.abs(x)<375||d*w>4200&&!hero||palace&&!name&&((Math.abs(x)<19&&d>21)||(Math.min(d,w)>37)))continue
     const traditional=palace||x< -465&&z<120||name
     const W=Math.max(w,d),D=Math.min(w,d)
-    const h=hero?(name==='神武门'?18:11+Math.min(8,d*.17)):traditional?clamp(3.3+D*.265,4,10):4.5+rand()*5
+    const [recorded,rise,style,floors,isWall]=park.data.profiles?.[id]??[]
+    const roofHeight=rise??D*.267
+    const h=recorded?Math.max(1.6,recorded-roofHeight):
+      floors?floors*3.2:traditional?clamp(3.3+D*.265,4,10):4.5+rand()*5
     b.place(x,island(x,z),z,d>w&&!hero?Math.PI/2:0,()=>{
-      const scale=name==='神武门'?.36:.9
       if(hero){
-        b.box(0,h*.27,0,W,h*.54,D,0xb1442c)
-        b.box(0,h*.54,0,W+.62,.6,D+.6,stone)
-        b.box(0,h*.71,0,W*scale,h*.55,D*.77,0x9c3120)
-        for(let j=-4;j<=4;j++)b.box(W*scale*.10*j,h*.8,-D*.391,W*.055*scale,h*.3,.42,0x392b25)
-        roof(b,W*scale+5,D*.94,h-.5,6,undefined,1,4,.61)
-        roof(b,W*scale+1,D*.78,h+3.4,Math.min(9,D*.28),undefined,1)
+        axialHall(b,name,w,d)
       }else{
-        b.box(0,h*.5-.4,0,W*.9,h+1,D*.89,traditional?0x642d29:0xb8a99a,false)
-        const r=D*.267
+        b.box(0,h*.5-.4,0,W*.9,h+1,D*.89,traditional?isWall?0xad4331:0x812f25:0x988d80,false)
+        const r=traditional?roofHeight:Math.min(3.25,roofHeight)
         const slope=traditional?[0x9e632d,0xb67735,0xbf8744,0xca8d37][id%4]:[0x555459,0x544d48,0x71695e][Math.floor(rand()*3)]
-        quickRoof(b,W+.42,D+.48,h,r,slope)
+        if(style==='gabled'){
+          const u=W*.5+.29,v=D*.52
+          for(const s of [-1,1])b.quad([-u,h,s*v],[u,h,s*v],[u,h+r,0],[-u,h+r,0],slope)
+          b.box(0,h+r,0,W+.54,.21,.29,0xd9823b)
+        }else if(palace&&D>5.2&&Math.abs(x)<274&&z<783){
+          const glaze={body:slope,cap:0xe7a351,end:0xc78941,border:0x994c2b}
+          roof(b,W+1.44,D+1.48,h,r*1.17,glaze,0)
+          const upper=h+r*1.17
+          const width=Math.max(.31,W-D)
+          b.box(0,upper,0,width,.36,.39,glaze.cap)
+          b.box(0,h-.23,0,W+1.1,.52,D+1.02,0x34352e)
+          b.box(0,h-.59,0,W+.27,.28,D+.42,0x22545b)
+          if(W>10&&z<616){
+            const bays=2*Math.floor(W/10)+1
+            for(let k=0;k<bays;k++){
+              const x=(k-(bays-1)*.5)*W*.86/bays
+              b.box(x,h*.55,-D*.45,W*.71/bays,h*.47,.17,0x3c2e24,false)
+            }
+            for(const s of [-1,1]){
+              b.beam([s*(width*.5-.28),upper,0],[s*(width*.5+.24),upper+.84,0],.36,0xd6983a,5,.115)
+              const X=W*.5+.72,Z=D*.5+.74,e=Z*.106
+              b.pipe([[s*X,h+e,-Z],[s*(X+width*.47)/2,h+.355*r*1.17+e*.125,-.5*Z],
+                [s*width*.47,upper,0]],.106,0xd79733,4)
+            }
+          }
+        }else if(!traditional&&D>15&&W>24){
+          b.box(0,h,0,W*.93,.54,D*.91,0x5c6060)
+          b.box(0,h+.68,0,W*.34,.92,D*.32,0x7a7975)
+          for(const side of [-1,1])for(let k=1;k<h-1;k+=3.4){
+            b.box(0,k,side*D*.445,W*.845,1.6,.19,0x56585a)
+            b.box(side*W*.45,k,0,.19,1.6,D*.825,0x5e5d59)
+          }
+        }else quickRoof(b,W+.42,D+.48,h,r,slope)
       }
     })
   }
@@ -191,7 +269,9 @@ export function surroundings(scene,park,mat){
     const r=Math.hypot(x,z)
     const h=r>1700?8+rand()**4*32:r>1040?7+rand()**3*14:5+rand()**4*9
     const c=[0x96887b,0x999589,0x908176,0x847f76,0xb1a18a][i%5]
+    const start=b.count
     b.box(x,h/2-1,z,12+rand()*26,h,13+rand()*20,c,false)
+    b.coat(start,.71,.94,4)
   }
   for(let j=0;j<2;j++)b.place(-8,0,-1650-j*136,0,()=>{
     b.box(0,10,0,47,20,36,0xaf4834);roof(b,56,46,20,10,undefined,0)

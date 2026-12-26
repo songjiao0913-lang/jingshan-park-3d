@@ -1,4 +1,11 @@
 const drawings={
+  route:'<circle cx="6" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><path d="M9 6h7a3 3 0 1 1 0 6H8a3 3 0 1 0 0 6h7"/>',
+  clock:'<circle cx="12" cy="12" r="9.2"/><path d="M12 6v6l4 2"/>',
+  mountain:'<path d="m2 19 8-14 4 7 2-3 6 10H2Zm5-9 3 2 2-2"/>',
+  camera:'<path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="4"/>',
+  link:'<path d="m10 14 4-4m-6 1-2 2a4.24 4.24 0 0 0 6 6l2-2m-4-10 2-2a4.24 4.24 0 1 1 6 6l-2 2"/>',
+  arrow:'<path d="M3 12h17m-6-6 6 6-6 6"/>',
+  compass:'<circle cx="12" cy="12" r="9.3"/><path d="m8 16 2.5-5.5L16 8l-2.5 5.5L8 16Z"/>',
   left:'<path d="m15 5-7 7 7 7"/>',right:'<path d="m9 5 7 7-7 7"/>',
   close:'<path d="m5 5 14 14M19 5 5 19"/>',
   down:'<path d="m6 9 6 6 6-6"/>',
