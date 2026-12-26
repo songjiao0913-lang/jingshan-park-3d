@@ -11,7 +11,7 @@ export function navigation(renderer,scene,camera,park,light,update,map,ui){
   const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
   let mode='orbit',idx=0,phase=0,yaw=0,pitch=0,dist=0,fov=46,frame,dirty=true,last=0
   let flight=null,tour=false,keys=new Set(),panDX=0,panDY=0
-  let journey=null,ribbon=null,lastReport=-1,excursion=null
+  let journey=null,ribbon=null,lastReport=-1,excursion=null,sunView=false
   const lastShadow=new V(0,25,0),contacts=new Map(),stick={x:0,y:0}
   const mobile=()=>innerWidth<740
   function invalidate(){
@@ -24,7 +24,7 @@ export function navigation(renderer,scene,camera,park,light,update,map,ui){
     camera.aspect=innerWidth/innerHeight
     camera.updateProjectionMatrix();invalidate()
   }
-  function state(){return {idx,mode,tour,journey,excursion}}
+  function state(){return {idx,mode,tour,journey,excursion,sunView}}
   function clearRoute(){
     if(!journey)return
     scene.remove(ribbon)
@@ -39,7 +39,7 @@ export function navigation(renderer,scene,camera,park,light,update,map,ui){
     invalidate()
   }
   function follow(route,index=0,playing=false,saved=null){
-    clearRoute();tour=false;flight=null;keys.clear()
+    clearRoute();tour=false;flight=null;keys.clear();sunView=false
     panDX=panDY=stick.x=stick.y=0
     mode='path';dist=0;fov=mobile()?79:69
     journey=saved??new Journey(route,index,playing)
@@ -53,6 +53,25 @@ export function navigation(renderer,scene,camera,park,light,update,map,ui){
     stop()
     if(journey)excursion=journey
     select(i,walking)
+  }
+  function lookAtSun(position,instant=false){
+    const side=position.yaw< -Math.PI/4?16:position.yaw>Math.PI/4?17:1
+    if(instant&&!journey)select(side,false,true)
+    else if(!sunView||idx!==side)explore(side)
+    sunView=true
+    // Move along the parapet, keeping the city in frame even when the sun
+    // is overhead. The button is a bearing, not a promise of a clear view.
+    const x=side===16?-12.2:side===17?12.2:-.8
+    const z=side===16?-6.2:side===17?-10.2:11.85
+    aim.set(x,park.walkHeight(x,z)+1.76,z)
+    yaw=position.yaw
+    pitch=clamp(position.elevation*.41-.034,-.035,.068)
+    fov=clamp(37+position.altitude*.51,37,54)
+    ui.change(state());invalidate()
+  }
+  function releaseSun(){
+    if(!sunView)return
+    sunView=false;ui.change(state())
   }
   function rejoin(){
     if(excursion)follow(excursion.route,excursion.index,false,excursion)
@@ -79,7 +98,7 @@ export function navigation(renderer,scene,camera,park,light,update,map,ui){
     clearRoute()
     idx=(index+stops.length)%stops.length
     const s=stops[idx]
-    mode=walking?'walk':'orbit';phase=0
+    mode=walking?'walk':'orbit';phase=0;sunView=false
     keys.clear();stick.x=stick.y=0
     if(walking){
       const [x,z,h,p]=s.walk
@@ -116,7 +135,7 @@ export function navigation(renderer,scene,camera,park,light,update,map,ui){
   function toggleTour(){
     if(journey){play();return}
     if(tour){stop();return}
-    tour=true
+    tour=true;sunView=false
     if(mode==='walk')select(idx)
     phase=0;ui.change(state());invalidate()
   }
@@ -134,7 +153,7 @@ export function navigation(renderer,scene,camera,park,light,update,map,ui){
     if(mode==='walk')ui.notify(mobile()||matchMedia('(pointer:coarse)').matches?'左侧摇杆行走 · 拖动画面转身':'W A S D 行走 · 拖动转身 · Shift 加速 · Esc 返回')
   }
   function zoom(amount){
-    stop();flight=null
+    stop();releaseSun();flight=null
     if(mode!=='orbit'||stops[idx].pin)fov=clamp(fov+amount*29,18,89)
     else dist=clamp(dist*Math.exp(amount),idx===10?80:idx===0?16:10,710)
     invalidate()
@@ -211,7 +230,7 @@ export function navigation(renderer,scene,camera,park,light,update,map,ui){
     scene.fog.density*=clamp(110/Math.max(110,camera.position.y),.17,1)
     draw(scene,camera)
     scene.fog.density=normalFog
-    const pin=mode!=='orbit'?aim:idx===10?new V(0,0,-95):stops[idx].pin?new V(stops[idx].pin[0],0,stops[idx].pin[1]):aim
+    const pin=mode!=='orbit'||sunView?aim:idx===10?new V(0,0,-95):stops[idx].pin?new V(stops[idx].pin[0],0,stops[idx].pin[1]):aim
     map.refresh(idx,pin.x,pin.z,yaw,journey?.distance)
     if(dirty){dirty=false;document.body.dataset.ready='true'}
     if(tour||flight||keys.size||stick.x||stick.y||journey?.playing)invalidate()
@@ -227,6 +246,7 @@ export function navigation(renderer,scene,camera,park,light,update,map,ui){
     const old=contacts.get(e.pointerId)
     if(!old)return
     const x=e.clientX,y=e.clientY,dx=x-old.x,dy=y-old.y
+    if(dx||dy)releaseSun()
     if(contacts.size===2){
       const p=Array.from(contacts.values()).find(p=>p!==old)
       zoom(Math.log(Math.max(1,Math.hypot(p.x-old.x,p.y-old.y))/Math.max(1,Math.hypot(p.x-x,p.y-y))))
@@ -256,6 +276,7 @@ export function navigation(renderer,scene,camera,park,light,update,map,ui){
   }
   window.addEventListener('keydown',e=>{
     if(e.metaKey||e.ctrlKey||e.altKey||document.querySelector('dialog[open]'))return
+    if(e.code==='Escape'&&document.querySelector('#sun-window:not([hidden]),#lights:not([hidden])'))return
     if(e.target?.tagName==='INPUT'&&e.code!=='Escape')return
     if(e.code==='KeyH'&&!e.repeat){ui.clean();return}
     if(e.code==='Escape'&&document.body.classList.contains('clean')){ui.clean();return}
@@ -284,5 +305,5 @@ export function navigation(renderer,scene,camera,park,light,update,map,ui){
   window.addEventListener('blur',()=>{keys.clear();contacts.clear();joystick.onpointerup()})
   window.addEventListener('resize',resize)
   resize();select(0,false,true)
-  return {go,state,toggleWalk,toggleTour,stop,reset,invalidate,follow,visit,seek,play,pace,explore,rejoin,dismiss}
+  return {go,state,toggleWalk,toggleTour,stop,reset,invalidate,follow,visit,seek,play,pace,explore,rejoin,dismiss,lookAtSun,releaseSun}
 }

@@ -180,6 +180,8 @@
 .evening svg{color:var(--gold);width:32px;height:32px;flex-shrink:0}
 .evening b,.visit-info h3{font-size:15px;font-weight:500;color:#f5d59b}
 .evening small{margin-top:3px}
+#preview-evening{color:var(--gold);gap:7px;font-size:13px;margin-top:5px;height:34px}
+#preview-evening svg{width:16px;height:16px}
 .gate-links{margin-top:6px}
 .gate-links button{border-radius:8px;gap:11px;text-align:left;font-size:13px;padding:10px 2px;width:100%;justify-content:start}
 .gate-links b{color:#f8e4b8;font-weight:500;white-space:nowrap}

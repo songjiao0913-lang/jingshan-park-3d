@@ -31,7 +31,7 @@ export function atlas(park,radar){
   const bc=base.getContext('2d')
   bc.scale(2,2);bc.translate(250,401)
   draw(bc)
-  let route=null
+  let route=null,sun=null
   function refresh(i,x,z,angle,distance){
     c.clearRect(0,0,n,n);c.save()
     c.translate(n/2,n/2)
@@ -72,7 +72,16 @@ export function atlas(park,radar){
       }
       c.rotate(TAU/72)
     }
+    if(sun){
+      c.save();c.rotate(-sun.yaw);c.translate(0,148)
+      c.beginPath();c.arc(0,0,20,0,TAU);c.fillStyle='#1a312c';c.fill()
+      c.beginPath();c.arc(0,0,8.5,0,TAU);c.fillStyle='#ffcf6e';c.fill()
+      for(let i=0;i<8;i++){
+        c.beginPath();c.moveTo(0,-11.5);c.lineTo(0,-16);c.strokeStyle='#ffcf6e';c.lineWidth=2.5;c.stroke();c.rotate(TAU/8)
+      }
+      c.restore()
+    }
     c.restore()
   }
-  return {refresh,expanded,setRoute(r){route=r}}
+  return {refresh,expanded,setRoute(r){route=r},setSun(p){sun=p}}
 }

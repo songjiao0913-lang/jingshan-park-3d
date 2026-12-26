@@ -54,7 +54,7 @@ function timing(plan){
 
 export function guide({panel,dialog,map,routes,lite=false}){
   const params=new URLSearchParams(location.search)
-  let selected=routes[0],stamp=0,nav,queued
+  let selected=routes[0],stamp=0,nav,queued,openSun
   let visitDate=validDate(params.get('date'))?params.get('date'):beijingDate()
   let arrival=validArrival(params.get('at'))?params.get('at'):''
   let sunset=params.get('sunset')==='1'&&!!arrival
@@ -72,11 +72,12 @@ export function guide({panel,dialog,map,routes,lite=false}){
     }
     return true
   }
-  function connect(n,photoMode){
-    nav=n;lite=photoMode
+  function connect(n,photoMode,evening){
+    nav=n;lite=photoMode;openSun=evening
     const button=queued?.button
     queued=null
     if(!panel.open)return
+    if($('preview-evening'))$('preview-evening').hidden=lite
     if(lite){
       if($('go-plan'))$('go-plan').innerHTML=icon('play')+'逐站看实拍'
       if($('photo-trip-go'))$('photo-trip-go').hidden=true
@@ -414,7 +415,9 @@ export function guide({panel,dialog,map,routes,lite=false}){
         <table><thead><tr><th>区域</th><th>开门</th><th>停入</th><th>关闭</th></tr></thead>
         <tbody>${[['公园',w.park],['院落',w.court]].map(([s,r])=>`<tr><td>${s}</td>${r.map(t=>'<td>'+t+'</td>').join('')}</tr>`).join('')}</tbody></table>
         <small class="${w.weekday===1?'monday':''}">${w.weekday===1?'所选日期是周一。':''}寿皇殿、观德殿等院落通常逢周一关闭，法定节假日及特别安排除外。</small>
-        <div class="evening">${icon('sunset')}<div><b>日落约 ${w.sunset}</b><small>约 ${w.golden} 起为傍晚柔光时段。北京时间，按山顶经纬度估算，天气和遮挡会影响实际观感。</small></div></div>`
+        <div class="evening">${icon('sunset')}<div><b>日落约 ${w.sunset}</b><small>约 ${w.golden} 起为傍晚柔光时段。北京时间，按山顶经纬度估算，天气和遮挡会影响实际观感。</small>
+          <button id="preview-evening" ${openSun?'':'hidden'}>从万春亭看这天的夕照${icon('right')}</button></div></div>`
+      $('preview-evening').onclick=()=>{close();openSun?.(visitDate)}
     }
     update();$('trip-date').onchange=()=>update(true)
     $('trip-time').onchange=()=>{sunset=false;update()}
@@ -423,5 +426,11 @@ export function guide({panel,dialog,map,routes,lite=false}){
     $('apply-time').onclick=typeof back==='function'?back:()=>routePlan(route)
     for(const b of panel.querySelectorAll('[data-recommend]'))b.onclick=()=>routePlan(routes[+b.dataset.recommend])
   }
-  return {connect,routePlan,openMap,about,gallery,tips,summit}
+  function lightingTime(){
+    // Walking through a date in the light study never rewrites the itinerary.
+    const plan=schedule(selected,visitDate,arrival,sunset)
+    const at=plan?.wait?visitWindow(visitDate).golden:plan?.peak?.slice(0,5)??arrival
+    return {day:visitDate,at}
+  }
+  return {connect,routePlan,openMap,about,gallery,tips,summit,lightingTime}
 }

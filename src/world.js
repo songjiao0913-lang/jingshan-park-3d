@@ -14,8 +14,8 @@ export async function loadWorld(canvas,park,map,ui){
   terrain(scene,park,mat)
   surroundings(scene,park,mat)
   const update=architecture(scene,park,mat)
-  forest(scene,park,mat,light.realistic)
-  light.bind(mat)
+  const setSeason=forest(scene,park,mat,light.realistic)
+  light.bind(mat,setSeason)
   const nav=navigation(renderer,scene,camera,park,light,update,map,ui)
   canvas.addEventListener('webglcontextrestored',()=>{renderer.shadowMap.needsUpdate=true;nav.invalidate()})
   return {renderer,scene,camera,nav,light,weathers}

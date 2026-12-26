@@ -97,12 +97,18 @@ export function heritageMaterial(patina){
           float course=(1.-smoothstep(.35,.89,footprint.y/.33))*cos(siteUV.y*19.04);
           diffuseColor.rgb*=1.26+f*(.29*edge+.09*edge*edge)+.096*course;
           normal=normalize(normal+side*inversesqrt(max(1.e-12,dot(side,side)))*sin(rib)*f*.45);
-          roughnessFactor+=.048*(1.-f);
+          // Unresolved tile rolls act as a wider lobe in the distance.
+          // Otherwise an entire palace roof facet can flash white at noon.
+          roughnessFactor+=.048*(1.-f)+.198*smoothstep(138.,465.,length(vViewPosition));
         }
       `).replace('#include <aomap_fragment>',`
         #include <aomap_fragment>
         // The porch is open at the sides. Do not darken direct sun or multiply
         // a shadow into the reflected direct term a second time.
+        // At grazing angles the tile facets are subpixel. Integrate the
+        // narrow specular streak rather than painting a whole hip mirror-white.
+        float unresolvable=glaze*smoothstep(108.,318.,length(vViewPosition));
+        reflectedLight.directSpecular*=1.-.78*unresolvable;
         float opening=finishData.y;
         reflectedLight.indirectDiffuse*=opening;
         reflectedLight.indirectSpecular*=opening*mix(opening,1.,glaze);

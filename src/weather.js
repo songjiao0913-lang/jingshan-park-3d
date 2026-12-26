@@ -4,6 +4,7 @@ import {TAU} from './mesh.js'
 import {asset} from './asset.js'
 import {daylight,diffuseSky,heritageMaterial,lakeMaterial} from './daylight.js'
 import {moatReflection} from './moat.js'
+import {solarLight,sunDome,toSun,ridges,horizon} from './solar-sky.js'
 export const weathers=[
   {name:'夕照',key:'sunset',brightness:.33,azimuth:-.634,elevation:.307,haze:0xf5c996,fog:.00103,sky:0xfff1db,earth:0xc7d2ef,ambient:1.4,sun:0xffcf83,power:4.5},
   {name:'晴昼',key:'afternoon',brightness:2.14,azimuth:1.75,elevation:.83,haze:0xd4e0df,fog:.00071,sky:0xcfe1ff,earth:0xf2cfb7,ambient:1.91,sun:0xffedcc,power:2.7},
@@ -47,8 +48,7 @@ export function lighting(scene,renderer,mobile){
       uniform sampler2D skyTex;
       uniform float yaw,intensity,sunset,realistic,sunU,warm;
       uniform vec3 fogCol;
-      float hash(float k){return fract(sin(k*35.511)*7742.64);}
-      float ridge(float k){float u=fract(k);return mix(hash(floor(k)),hash(floor(k)+1.),smoothstep(0.,1.,u));}
+      ${ridges}
       float noise2(vec2 p){
         vec2 v=fract(p); v=v*v*(3.-2.*v);
         float q=dot(floor(p),vec2(1.,317.));
@@ -92,15 +92,7 @@ export function lighting(scene,renderer,mobile){
         c+=sunset*vec3(1.5,.66,.14)*(.0013/(.00031+r*r)+.5*exp(-r*14.));
         c+=sunset*vec3(9.,6.,3.)*(1.-smoothstep(.012,.014,r));
         c=mix(fogCol,c,smoothstep(-.004,.08,d.y));
-        float angle=sin(a*.5)*sin(a*.5)+.25*sin(2.*a);
-        float west=.27+.73*smoothstep(.0,1.,-d.x-.6*d.z);
-        for(int i=0;i<3;i++){
-          float f=float(i);
-          float v=angle*49.+f*48.;
-          float h=(.022*ridge(v)+.049*ridge(v*.27)+.009*ridge(v*4.)+.003*ridge(v*12.))*west-.010*f;
-          c=mix(c,mix(fogCol,vec3(.27,.32,.43),.26+f*.13),(1.0-smoothstep(h-.002,h+.002,d.y))*.82);
-        }
-        c=mix(fogCol,c,smoothstep(-.028,.022,d.y));
+      ${horizon}
         gl_FragColor=vec4(c,1.);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
@@ -108,9 +100,11 @@ export function lighting(scene,renderer,mobile){
   }))
   sky.renderOrder=10;sky.frustumCulled=false;sky.layers.enable(3);scene.add(sky)
   const water=supported?moatReflection(scene,mobile):null
-  let weather,token=0,current=-1,materials=null
+  let weather,token=0,current=-1,materials=null,calculated=null,dome
   // Preserve the camera and the selected time of day when comparing lighting.
-  function bind(mat){
+  let setSeason
+  function bind(mat,foliage){
+    if(foliage)setSeason=foliage
     materials=mat
     scene.traverse(obj=>{
       if(!obj.isMesh)return
@@ -119,13 +113,19 @@ export function lighting(scene,renderer,mobile){
     })
   }
   function center(x,y,z){
-    const w=weather,dir=new T.Vector3(Math.sin(w.azimuth),Math.tan(w.elevation),Math.cos(w.azimuth)).normalize()
+    const dir=toSun(weather)
     sun.target.position.set(x,y,z);sun.position.copy(sun.target.position).addScaledVector(dir,330)
     renderer.shadowMap.needsUpdate=true
   }
   function apply(index){
     current=index
-    const w=natural?daylight[index]:weathers[index]
+    const w=calculated?solarLight(calculated,daylight[index]):natural?daylight[index]:weathers[index]
+    sky.visible=!calculated
+    setSeason?.(calculated?.season??'秋')
+    if(dome){
+      dome.visible=!!calculated
+      if(calculated)dome.material.uniforms.sunPosition.value.copy(toSun(w)).multiplyScalar(450000)
+    }
     const source=maps.get(index)
     weather=w
     uniforms.skyTex.value=source.sky
@@ -147,7 +147,8 @@ export function lighting(scene,renderer,mobile){
     shadow.radius=natural?1.65:2.17
     hemi.color.set(w.sky);hemi.groundColor.set(w.earth);hemi.intensity=w.ambient
     sun.color.set(w.sun);sun.intensity=w.power
-    scene.fog=new T.FogExp2(w.haze,w.fog)
+    if(!scene.fog)scene.fog=new T.FogExp2(w.haze,w.fog)
+    else{scene.fog.color.set(w.haze);scene.fog.density=w.fog}
     center(...sun.target.position.toArray())
   }
   async function change(index){
@@ -159,6 +160,7 @@ export function lighting(scene,renderer,mobile){
       sky.wrapS=T.RepeatWrapping
       maps.set(index,{sky})
     }
+    calculated=null
     apply(index)
     // Avoid retaining all of the decoded HDRs and PMREMs on phones.
     if(mobile){
@@ -168,6 +170,12 @@ export function lighting(scene,renderer,mobile){
       }
     }
     return true
+  }
+  function simulate(position){
+    ++token
+    if(!dome){dome=sunDome(uniforms.fogCol);scene.add(dome)}
+    calculated=position
+    apply(current)
   }
   function toggle(){
     if(!supported||current<0)return
@@ -180,7 +188,8 @@ export function lighting(scene,renderer,mobile){
     const eye=camera.position
     water.visible=natural&&(eye.y>12||eye.z>145)&&camera.getWorldDirection(new T.Vector3()).z>-.1
   }
-  return {change,center,bind,toggle,supported,realistic,reflect,get natural(){return natural}}
+  return {change,center,bind,toggle,simulate,supported,realistic,reflect,
+    get natural(){return natural},get position(){return calculated}}
 }
 export async function palette(){
   const loader=new T.TextureLoader()

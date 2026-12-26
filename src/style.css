@@ -29,11 +29,37 @@ nav{gap:12px}
 .glass{background:rgba(24,30,27,.46);box-shadow:0 2px 12px #15171210;border:1px solid #fff4df4a;backdrop-filter:blur(15px);-webkit-backdrop-filter:blur(15px)}
 #weather{gap:9px;padding:0 15px;border-radius:32px;height:44px;font-size:14px;letter-spacing:.07em}
 #weather svg:last-child{width:15px}
-#weather-wrap{position:relative}
+#weather-wrap{position:relative;font-variant-numeric:tabular-nums}
+#sun-window{position:absolute;z-index:5;right:0;top:54px;width:324px;border:1px solid #eadbb641;border-radius:18px;padding:12px 16px;background:#13271ff2;box-shadow:0 14px 52px #0002}
+.solar-head,.solar-status,.solar-hours{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.solar-head{font-size:14px}
+#sun-day{background:#ffffff0b;color:var(--ink);font:13px var(--sans);border:1px solid #ffffff29;border-radius:8px;padding:6px 9px;min-width:0;width:149px}
+#sun-fold{width:32px;height:32px;background:#ffffff0e;border-radius:50%;margin-right:-4px}
+#sun-fold svg{width:16px}
+.solar-status{font-size:12px;color:#eee7d9;margin:11px 0 1px}
+#sun-clock{font:23px Georgia,serif;color:var(--gold);letter-spacing:.045em}
+#sun-time{appearance:none;width:100%;height:31px;display:block;cursor:pointer;margin:0;background:linear-gradient(to right,#f8ce81 var(--sun),#fff3 var(--sun)) center / 100% 4px no-repeat;accent-color:var(--gold);touch-action:pan-y}
+#sun-time::-webkit-slider-thumb{appearance:none;width:16px;height:16px;background:#ffe4ac;border-radius:50%;box-shadow:0 0 0 3px #ffe4ac23}
+.solar-hours{margin:4px 0 9px;gap:5px}
+.solar-hours button{height:34px;border-radius:20px;flex:auto;font-size:12px;color:#f2e9da;border:1px solid #ffffff33;white-space:nowrap}
+.solar-hours [aria-pressed=true]{color:var(--gold);border-color:#e4c788}
+.solar-hours #sun-vista{color:#17271f;background:#f2d49d;border:0}
+#sun-note{display:block;font-size:11px;line-height:1.5;color:#c2cabe}
+@media(max-width:600px){
+  #sun-window{position:fixed;top:calc(70px + env(safe-area-inset-top));right:var(--gutter);width:min(324px,100vw - var(--gutter) * 2);padding:10px 13px}
+}
+@media(max-height:500px) and (orientation:landscape){
+  #sun-window{width:292px;right:-30px;top:44px;padding:8px 12px}
+  #sun-note{display:none}
+  .solar-hours{margin:0}
+  .solar-status{margin:4px 0 0}
+}
 .menu{position:absolute;top:54px;right:0;width:145px;padding:7px;border-radius:16px;background:#222a25ed;border:1px solid #f8e6c53a;box-shadow:0 10px 25px #0002;z-index:4}
 .menu button{gap:11px;font-size:14px;padding:12px;justify-content:start;border-radius:11px;width:100%}
 .menu svg:last-child:not(:first-child){margin-left:auto;width:16px}
 .menu .selected{color:var(--gold)}
+#lights{width:166px;max-height:calc(100dvh - 98px);overflow:auto}
+#solar-open{white-space:nowrap}
 .menu button.realism{margin-top:4px;font-size:13px;justify-content:space-between;position:relative;gap:5px}
 .realism:before{content:"";position:absolute;top:-2px;left:8px;right:8px;border-top:1px solid #ffffff30}
 .realism i{display:flex;align-items:center;width:31px;height:18px;border-radius:12px;background:#ffffff38;padding:3px}

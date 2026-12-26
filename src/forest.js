@@ -4,7 +4,7 @@ import {peaks} from './park.js'
 
 // A deterministic cluster of twigs and leaves. Only used as a cut-out at branch
 // tips. The trunk, branches and orientation of every spray are in 3D.
-function branchMap(pine){
+function branchMap(pine,bare=false){
   const canvas=document.createElement('canvas')
   canvas.width=canvas.height=512
   const g=canvas.getContext('2d'),r=rng(pine?517:257)
@@ -12,8 +12,8 @@ function branchMap(pine){
   g.scale(.84,.92)
   function branch(x,y,a,len,depth){
     const u=x+len*Math.sin(a),v=y-len*Math.cos(a)
-    g.lineWidth=.6+depth*depth*.41
-    g.strokeStyle=depth>1?'#504537':'#78745a'
+    g.lineWidth=bare?1.55+depth*depth*.49:.6+depth*depth*.41
+    g.strokeStyle=bare?'#b3a693':depth>1?'#504537':'#78745a'
     g.beginPath();g.moveTo(x,y);g.lineTo(u,v);g.stroke()
     if(depth>0){
       branch(u,v,a+(r()-.5)*.59,len*(.53+r()*.22),depth-1)
@@ -21,7 +21,7 @@ function branchMap(pine){
         const t=.18+j*.25+r()*.22
         branch(mix(x,u,t),mix(y,v,t),a+(j%2?1:-1)*(.56+r()*.68),len*(.46+.27*r()),depth-1)
       }
-    }else{
+    }else if(!bare){
       const light=.86-y/1200
       for(let j=0;j<(pine?35:13);j++){
         const t=r()*1.55-.24,w=2+r()*4,f=Math.floor(clamp(light*(.47+r()*.64))*255)
@@ -288,7 +288,7 @@ export function forest(scene,park,mat,realistic={value:0}){
     const tx=151+side*5.73
     tree(tx,0,-154.32,6.97,false,true)
   }
-  const maps=[oak,pine,distantMap(false),distantMap(true)]
+  const maps=[oak,pine,distantMap(false),distantMap(true)],seasonal=[]
   for(const i of [0,1,2,3]){
     const geom=new T.PlaneGeometry(1,1,2,1)
     geom.translate(0,.5,0)
@@ -345,7 +345,8 @@ export function forest(scene,park,mat,realistic={value:0}){
     for(const {near,items} of areas.values()){
       const mesh=new T.InstancedMesh(geom,leaves,items.length)
       items.forEach(([m,c],j)=>{mesh.setMatrixAt(j,m);mesh.setColorAt(j,c)})
-      mesh.castShadow=mesh.receiveShadow=near;mesh.name=i%2?'松柏':'秋林';scene.add(mesh)
+      mesh.castShadow=mesh.receiveShadow=near;mesh.name=i%2?'松柏':'落叶林';scene.add(mesh)
+      if(i%2===0)seasonal.push({mesh,index:i,original:mesh.instanceColor.array.slice()})
       if(items.some(([m])=>m.elements[14]>205&&m.elements[14]<268&&Math.abs(m.elements[12])<39))mesh.layers.enable(3)
     }
   }
@@ -361,4 +362,27 @@ export function forest(scene,park,mat,realistic={value:0}){
     tmp.position.set(x,y,z);tmp.scale.set(r,1,r);tmp.updateMatrix();mesh.setMatrixAt(i,tmp.matrix)
   })
   scene.add(mesh)
+
+  // Reuse the actual tree and branch locations in every season. Derive colours
+  // from the original values, never from the previous date's modified buffer.
+  let current='秋',twigs
+  return function setSeason(season){
+    if(current===season)return
+    current=season
+    const bare=season==='冬'
+    if(bare)twigs??=branchMap(false,true)
+    for(const {mesh,index,original} of seasonal){
+      mesh.material.map=bare?twigs:maps[index]
+      mesh.material.alphaTest=bare?.145:index===0?.33:.32
+      const colors=mesh.instanceColor
+      if(season==='秋')colors.array.set(original)
+      else for(let i=0;i<colors.count;i++){
+        const r=original[3*i],g=original[3*i+1],b=original[3*i+2]
+        if(bare)colors.setXYZ(i,.26+.28*g,.23+.21*g,.21+.14*g)
+        else if(season==='春')colors.setXYZ(i,.19*r+.178*g,.27*r+.67*g,.082*g+.31*b)
+        else colors.setXYZ(i,.066*r+.15*g,.191*r+.447*g,.086*g+.36*b)
+      }
+      colors.needsUpdate=true
+    }
+  }
 }

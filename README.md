@@ -1,6 +1,6 @@
 # 景山公园 · 三维游览与行前选路
 
-[打开三维游览](https://songjiao0913-lang.github.io/jingshan-park-3d/)　·　[手机图文版](https://songjiao0913-lang.github.io/jingshan-park-3d/?lite=1&route=axis)　·　[勘景依据](docs/sources.md)　·　[案例、技术与五种叙事方案](docs/field-guide.md)
+[打开三维游览](https://songjiao0913-lang.github.io/jingshan-park-3d/)　·　[万春亭日照模拟](https://songjiao0913-lang.github.io/jingshan-park-3d/?sun=evening)　·　[手机图文版](https://songjiao0913-lang.github.io/jingshan-park-3d/?lite=1&route=axis)　·　[勘景依据](docs/sources.md)　·　[案例、技术与五种叙事方案](docs/field-guide.md)
 
 先选从哪扇门进，再沿路看台阶、树荫和古建。到万春亭，向南看故宫，向西找北海白塔，向北顺着中轴线辨认钟鼓楼，向东看北京城。可随时在三维模型、现场照片和游览地图之间切换。
 
@@ -8,14 +8,14 @@
 
 ## 先选一条路线
 
-| 从这里出发 | 进园与出园 | 值得停下来的地方 | 模型估算 | 预计用时 |
-| --- | --- | --- | ---: | ---: |
-| [中轴登高](https://songjiao0913-lang.github.io/jingshan-park-3d/?route=axis) | 南门 → 西门 | 绮望楼、万春亭、寿皇殿牌楼 | 740 米 | 30–50 分钟 |
-| [山脊五亭](https://songjiao0913-lang.github.io/jingshan-park-3d/?route=ridge) | 西门 → 东门 | 富览、辑芳、万春、观妙、周赏，东麓古槐 | 880 米 | 45–75 分钟 |
-| [山下古建](https://songjiao0913-lang.github.io/jingshan-park-3d/?route=garden) | 东门 → 西门 | 观德门外、寿皇殿牌楼、寿皇殿 | 870 米 | 35–60 分钟 |
-| [全园串游](https://songjiao0913-lang.github.io/jingshan-park-3d/?route=grand) | 南门 → 东门 | 东麓古槐、山脊五亭、寿皇殿 | 1.9 公里 | 80–120 分钟 |
+| 从这里出发 | 进园与出园 | 值得停下来的地方 | 模型估算 | 预计用时 | 保存长图 |
+| --- | --- | --- | ---: | ---: | --- |
+| [中轴登高](https://songjiao0913-lang.github.io/jingshan-park-3d/?route=axis) | 南门 → 西门 | 绮望楼、万春亭、寿皇殿牌楼 | 740 米 | 30–50 分钟 | [PNG](docs/routes/axis.png) |
+| [山脊五亭](https://songjiao0913-lang.github.io/jingshan-park-3d/?route=ridge) | 西门 → 东门 | 富览、辑芳、万春、观妙、周赏，东麓古槐 | 880 米 | 45–75 分钟 | [PNG](docs/routes/ridge.png) |
+| [山下古建](https://songjiao0913-lang.github.io/jingshan-park-3d/?route=garden) | 东门 → 西门 | 观德门外、寿皇殿牌楼、寿皇殿 | 870 米 | 35–60 分钟 | [PNG](docs/routes/garden.png) |
+| [全园串游](https://songjiao0913-lang.github.io/jingshan-park-3d/?route=grand) | 南门 → 东门 | 东麓古槐、山脊五亭、寿皇殿 | 1.9 公里 | 80–120 分钟 | [PNG](docs/routes/grand.png) |
 
-寿皇殿院落未开放时，可选[山下古建院外线](https://songjiao0913-lang.github.io/jingshan-park-3d/?route=garden&court=outside)或[全园串游院外线](https://songjiao0913-lang.github.io/jingshan-park-3d/?route=grand&court=outside)。山下走法避开登山石阶，仍可能有门槛或台阶，未做全程无障碍核验。
+寿皇殿院落未开放时，可选[山下古建院外线](https://songjiao0913-lang.github.io/jingshan-park-3d/?route=garden&court=outside)或[全园串游院外线](https://songjiao0913-lang.github.io/jingshan-park-3d/?route=grand&court=outside)。两条线的长图可分别保存到手机，[山下古建院外图](docs/routes/garden-outside.png)和[全园串游院外图](docs/routes/grand-outside.png)。山下走法避开登山石阶，仍可能有门槛或台阶，未做全程无障碍核验。
 
 <p align="center">
   <a href="https://songjiao0913-lang.github.io/jingshan-park-3d/?route=axis"><img src="docs/previews/visit-qr.png" width="180" height="180" alt="扫码打开中轴登高路线"></a><br>
@@ -37,6 +37,16 @@
 [南望故宫](docs/previews/palace.jpg) · [林间石阶](docs/previews/forest-path.jpg) · [晴昼](docs/previews/light.jpg) · [山顶四望](docs/previews/four-views.jpg) · [初版对照](docs/previews/wanchun.png)
 
 这是独立制作的行前预览。开放、预约、限流与单向通行请以[景山公园](https://www.bjjspark.cn/)当日公告和现场指示为准。网页不采集定位，也不提供实时导航、人流或天气。
+
+## 看哪边有夕阳
+
+打开[万春亭日照模拟](https://songjiao0913-lang.github.io/jingshan-park-3d/?sun=evening)，会先看到北京时间当天日落前的方向。也可以在「行前指南」选好日期，点「从万春亭看这天的夕照」。下面是 10 月取景示例，近处是辑芳亭，右侧是北海白塔。
+
+[![十月的傍晚，从万春亭向西看](docs/previews/solar.jpg)](https://songjiao0913-lang.github.io/jingshan-park-3d/?sun=evening&date=2026-10-15)
+
+- 在任一三维视点点右上角的「夕照」再选「日照模拟」，可留在原处比较不同时间的树影和屋檐。默认优先采用行程中预计登顶的较早时刻，选了等日落时则取傍晚柔光开始时刻。
+- 金色太阳标记位于小地图边缘。点「山顶望…」会转到万春亭朝太阳所在方向看，拖动场景可解除跟随。模拟日期独立于行程。选回任意固定天光可结束模拟，恢复秋景。
+- [夏季取景示例](https://songjiao0913-lang.github.io/jingshan-park-3d/?sun=evening&date=2026-06-21)和[冬季取景示例](https://songjiao0913-lang.github.io/jingshan-park-3d/?sun=evening&date=2026-12-21)使用相同的建筑、树位和地形。光照与季节仅作晴天示意，天气和实际遮挡会影响落日可见时间。
 
 ## 三维场景和实景档案
 
@@ -67,6 +77,7 @@ npm run dev
 - `npm test` 运行地形、道路、交叉口、台阶、日程、照片和画面相关的自动测试。路线测试按 25 厘米间距检查模型内的可走性、眼高与躯干位置，按 10 厘米间距检查镜头转角。透明树叶与实际人流不在碰撞测试内。
 - `npm run build` 生成使用相对地址的静态网页。`main` 保留源码、研究档案和测试，`gh-pages` 只存放生成的站点和许可文件。
 - 有 Playwright Chromium 和本地开发服务时，`npm run check:guide` 验证 9 种屏幕尺寸、图文路线、分享、无 WebGL 回退和三维交互。可通过 `JINGSHAN_URL` 指定本地正式版子目录，`LITE_ONLY=1` 跳过三维渲染部分。`npm run check:browser` 另存多机位截图至 `.test/`，供人工核对。
+- 如需更新六张通用路线图，先启动开发服务，再运行 `node scripts/route-cards.mjs`。二维码指向本项目的公开图文版，包含所选路线和院外选择。
 - 数据复现方式见[勘景文档](docs/sources.md)。[trails.js](src/trails.js) 管理线路与转向，[journey.js](src/journey.js) 管理沿途镜头，[schedule.js](src/schedule.js) 计算各站时段。[park.js](src/park.js)、[landscape.js](src/landscape.js)、[architecture.js](src/architecture.js) 和 [palace.js](src/palace.js) 处理地形与建筑。[daylight.js](src/daylight.js)、[weather.js](src/weather.js)、[moat.js](src/moat.js) 与 [finish.js](src/finish.js) 处理材质、天光、水面及后期。
 
 ## 第三方材料
