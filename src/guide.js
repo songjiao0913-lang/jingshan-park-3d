@@ -2,6 +2,7 @@ import {stops} from './stops.js'
 import {photos} from './photo-index.js'
 import {formatDistance,timeText,sources,enRoute} from './trails.js'
 import {elevation} from './visitor-map.js'
+import {routeCard} from './route-card.js'
 import {asset} from './asset.js'
 import {icon} from './icons.js'
 import {beijingDate,visitWindow} from './visit-time.js'
@@ -51,18 +52,42 @@ function timing(plan){
     plan.notices.map(s=>'<small class="time-warning">'+s+'</small>').join('')
 }
 
-export function guide({panel,dialog,nav,map,routes,lite=false}){
+export function guide({panel,dialog,map,routes,lite=false}){
   const params=new URLSearchParams(location.search)
-  let selected=routes[0],stamp=0
+  let selected=routes[0],stamp=0,nav,queued
   let visitDate=validDate(params.get('date'))?params.get('date'):beijingDate()
   let arrival=validArrival(params.get('at'))?params.get('at'):''
   let sunset=params.get('sunset')==='1'&&!!arrival
   const close=()=>panel.close()
+  // Keep an early click tied to this exact button and station. A second tap,
+  // changing the selection or moving to a new panel cancels the pending play.
+  function defer(button){
+    if(nav)return false
+    if(queued?.button===button){
+      button.innerHTML=queued.label
+      queued=null
+    }else{
+      queued={button,label:button.innerHTML}
+      button.innerHTML=icon('close')+'载入中，取消'
+    }
+    return true
+  }
+  function connect(n,photoMode){
+    nav=n;lite=photoMode
+    const button=queued?.button
+    queued=null
+    if(!panel.open)return
+    if(lite){
+      if($('go-plan'))$('go-plan').innerHTML=icon('play')+'逐站看实拍'
+      if($('photo-trip-go'))$('photo-trip-go').hidden=true
+    }
+    if(button?.isConnected&&!button.hidden)button.click()
+  }
   function fly(i,walk=false){close();(nav.explore??nav.go)(i,walk)}
   function routePlan(route=selected,station,scroll=0){
     selected=route
     const full=routes.find(t=>t.id===route.id)
-    const journey=nav.state().journey??nav.state().excursion
+    const journey=nav?.state().journey??nav?.state().excursion
     const active=journey?.route===route
     let chosen=station??(active?journey.index:0)
     const plan=schedule(route,visitDate,arrival,sunset)
@@ -108,10 +133,12 @@ export function guide({panel,dialog,nav,map,routes,lite=false}){
       </div>
       <div class="plan-actions">
         <button id="copy-plan" class="plain">${icon('link')}复制路线</button>
+        <button id="save-plan" class="plain" aria-label="保存路线图">${icon('save')}存图</button>
         <button id="go-plan" class="primary">${icon('play')}${title}</button>
       </div>`,'planner')
     const canvas=$('plan-map')
     function choose(i){
+      queued=null
       chosen=i
       const live=active&&i===journey.index
       map.expanded(canvas,route,i,choose,live?journey.distance:null)
@@ -144,15 +171,16 @@ export function guide({panel,dialog,nav,map,routes,lite=false}){
     for(const b of panel.querySelectorAll('[data-trail]'))b.onclick=()=>routePlan(routes.find(t=>t.id===b.dataset.trail))
     for(const b of panel.querySelectorAll('[data-visit]'))b.onclick=()=>choose(+b.dataset.visit)
     for(const b of panel.querySelectorAll('[data-plate]'))b.onclick=()=>openPhoto(+b.dataset.plate)
-    $('go-plan').onclick=()=>{
+    $('go-plan').onclick=e=>{
       if(lite){photoTrip(route,chosen);return}
+      if(defer(e.currentTarget))return
       close()
       if(active&&chosen===journey.index){
         nav.rejoin()
         if(!journey.playing)nav.play()
       }else nav.follow(route,chosen,!matchMedia('(prefers-reduced-motion: reduce)').matches)
     }
-    $('copy-plan').onclick=async()=>{
+    function link(){
       const url=new URL(location.pathname,location.origin)
       url.searchParams.set('route',route.id)
       if(route.skipCourt)url.searchParams.set('court','outside')
@@ -160,6 +188,31 @@ export function guide({panel,dialog,nav,map,routes,lite=false}){
       if(arrival||visitDate!==beijingDate())url.searchParams.set('date',visitDate)
       if(arrival)url.searchParams.set('at',arrival)
       if(plan?.wait)url.searchParams.set('sunset','1')
+      return url
+    }
+    $('save-plan').onclick=()=>{
+      const y=article.scrollTop
+      let png
+      try{
+        png=routeCard({map,route,plan,date:visitDate,url:link()})
+        if(!png.startsWith('data:image/png'))throw new Error('PNG not supported')
+      }catch{
+        $('save-plan').textContent='存图失败'
+        $('save-plan').title='设备未能生成长图，请复制路线或截屏'
+        return
+      }
+      dialog('保存路线图',`<small>手机可长按图片保存，或点下方下载。图中二维码可打开这条路线。${plan?'选定的日期和入园时间也会随图分享。':''}</small>
+        <img id="route-card" alt="${route.title} · ${route.visits.map(v=>v.name).join(' → ')}">
+        <div class="plan-actions"><button id="back-card" class="plain">${icon('left')}返回路线</button>
+          <a id="download-plan" class="primary">${icon('save')}下载图片</a>
+        </div>`,'card-preview')
+      $('route-card').src=png
+      $('download-plan').href=png
+      $('download-plan').download='景山公园-'+route.title+(route.skipCourt?'-只看院外':'')+(plan?'-'+visitDate:'')+'.png'
+      $('back-card').onclick=()=>routePlan(route,chosen,y)
+    }
+    $('copy-plan').onclick=async()=>{
+      const url=link()
       const hourly=plan?'\n'+visitDate+' '+arrival+' 入园'+(plan.wait?'，在万春亭等到 '+plan.sunset+' 日落':'')+
         (plan.exit?'，预计 '+plan.exit+' 离园':'')+plan.notices.map(s=>'\n'+s).join(''):''
       const text=`景山公园 · ${route.title}${route.skipCourt?'（只看院外）':''}  约${formatDistance(route.distance)}，${plan?.wait?'不含等日落约':'预计'}${timeText(route)}${hourly}\n${route.visits.map(s=>s.name).join(' → ')}\n${url.href}`
@@ -277,7 +330,8 @@ export function guide({panel,dialog,nav,map,routes,lite=false}){
       $('back-plan').onclick=back
       $('trip-back').onclick=()=>photoTrip(route,index-1,scroll)
       $('trip-next').onclick=()=>index===route.visits.length-1?back():photoTrip(route,index+1,scroll)
-      if(!lite)$('photo-trip-go').onclick=()=>{
+      if(!lite)$('photo-trip-go').onclick=e=>{
+        if(lite||defer(e.currentTarget))return
         close()
         if(station.spot===spot)nav.follow(route,index,false)
         else nav.explore(spot)
@@ -369,5 +423,5 @@ export function guide({panel,dialog,nav,map,routes,lite=false}){
     $('apply-time').onclick=typeof back==='function'?back:()=>routePlan(route)
     for(const b of panel.querySelectorAll('[data-recommend]'))b.onclick=()=>routePlan(routes[+b.dataset.recommend])
   }
-  return {routePlan,openMap,about,gallery,tips,summit}
+  return {connect,routePlan,openMap,about,gallery,tips,summit}
 }

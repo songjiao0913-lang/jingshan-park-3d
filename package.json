@@ -12,6 +12,7 @@
     "check:browser": "node tests/shot.mjs check 1440 900 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 0w s1 s2 map"
   },
   "dependencies": {
+    "qrcode-generator": "2.0.4",
     "suncalc": "2.1.4",
     "three": "^0.182.0"
   },

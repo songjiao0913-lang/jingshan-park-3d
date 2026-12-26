@@ -90,15 +90,27 @@ function paperMap(park){
 function path(c,route){
   const p=route.points.map(q=>[q.x,q.z])
   stroke(c,p,'#fffcf0',8.2)
-  stroke(c,p,vermilion,4.3)
-  // Visible gaps only on short joins between mapped paths.
-  c.setLineDash([2.6,5])
-  for(const seg of route.legs)if(!seg.way&&seg.len>1.9)
-    stroke(c,[[seg.a.x,seg.a.z],[seg.b.x,seg.b.z]],'#fff1cb',3.35)
-  c.setLineDash([])
+  // Join adjacent inferred legs into a continuous dash pattern. Short segments
+  // with round caps can otherwise look like a solid, surveyed road on a phone.
+  c.save()
+  c.lineCap='butt'
+  let mapped=route.legs[0].way!=null,line=[p[0]]
+  const finish=()=>{
+    c.setLineDash(mapped?[]:[5,4])
+    stroke(c,line,vermilion,4.5)
+  }
+  for(const [i,seg] of route.legs.entries()){
+    if((seg.way!=null)!==mapped){
+      finish();line=[p[i]];mapped=!mapped
+    }
+    line.push(p[i+1])
+  }
+  finish()
+  c.restore()
   for(let d=48;d<route.distance-20;d+=79){
     const a=route.sample(d),b=route.sample(d+4)
     if(route.visits.some(pt=>Math.hypot(pt.x-a.x,pt.z-a.z)<20))continue
+    if(route.legs.some(seg=>seg.way==null&&seg.d<=d+5&&seg.d+seg.len>=d-5))continue
     c.save();c.translate(a.x,a.z);c.rotate(Math.atan2(b.z-a.z,b.x-a.x))
     const arrow=[[-3,-4.5],[2,0],[-3,4.5]]
     stroke(c,arrow,'#fff9e5',5.4);stroke(c,arrow,vermilion,2.7)
@@ -146,6 +158,7 @@ export function visitorMap(park){
       const p=route.sample(here)
       dot(ctx,p.x,p.z,7,'#245a79','#fffced',2.6)
     }
+    if(!onSelect)return
     canvas.onclick=e=>{
       const rect=canvas.getBoundingClientRect()
       const x=left+W*(e.clientX-rect.x)/rect.width,z=top+H*(e.clientY-rect.y)/rect.height

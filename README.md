@@ -27,7 +27,8 @@
 1. 点「游览路线」比较进出门、预计用时和相对高差。地图上的数字和下方站名都能点。实线对应公开地图的道路，虚线为推定连接。
 2. 选「设置入园时间」，填写日期和北京时间。想在万春亭等日落，可点「按日落安排」。系统根据预计登顶、等候、离园和院落常规开放时间提示冲突。时长含短暂停留，排队和长时间拍摄需另留时间。
 3. 点「看路况」或站点旁的相机看现场照片。点「开始预览」沿路前进，可拖动进度、切换速度、暂停环看。速度为动画速度。开启减少动态效果时默认停在起点。
-4. 到中峰打开「山顶四望」，选方向查看远景。看完可点左上角的路线名，回到刚才的位置。用「复制路线」保留日期、入园时间和院外选择，发送给同行人。
+4. 到中峰打开「山顶四望」，选方向查看远景。看完可点左上角的路线名，回到刚才的位置。
+5. 点「存图」下载地图和逐站提示，或在手机上长按保存。图上的二维码和「复制路线」都会保留日期、入园时间和院外选择。分享链接先显示地图和站点，等待三维载入时也能选路、查看实拍和存图。
 
 | 手机选路 | 从南门看山顶 | 辑芳亭下的三维视角 | 辑芳亭现场照片 |
 | --- | --- | --- | --- |
@@ -71,5 +72,5 @@ npm run dev
 ## 第三方材料
 
 - 矢量数据 © OpenStreetMap contributors，按 ODbL 1.0 提供。[数据来源和高程说明](public/licenses/geodata.txt) · [转换后的数据](public/data/park.json)
-- [Poly Haven 天空与材质](public/licenses/assets.txt) 使用 CC0。项目保留 [Three.js](public/licenses/three.txt)、[Felix Yang / Vitrine](public/licenses/vitrine.txt) 和 [SunCalc](public/licenses/suncalc.txt) 的许可。
+- [Poly Haven 天空与材质](public/licenses/assets.txt) 使用 CC0。项目保留 [Three.js](public/licenses/three.txt)、[Felix Yang / Vitrine](public/licenses/vitrine.txt)、[SunCalc](public/licenses/suncalc.txt) 和 [QRCode Generator](public/licenses/qrcode-generator.txt) 的许可。
 - [实拍及缩略图署名](public/licenses/photos.txt) · [档案逐图署名和许可](research/CREDITS.md)。截图中的现场照片来自 Han Zheng、EditQ 和そらみみ等摄影者，具体署名与授权见各自的原始文件页。

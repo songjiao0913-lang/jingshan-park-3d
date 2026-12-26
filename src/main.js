@@ -69,7 +69,7 @@ function progress(j){
 }
 function clean(){document.body.classList.toggle('clean')}
 function dialog(title,content,kind=''){
-  nav.stop();panel.className=kind
+  nav?.stop();panel.className=kind
   article.innerHTML='<h2 id="panel-title">'+title+'</h2>'+content
   for(const a of article.querySelectorAll('a[href^="/licenses/"]')){
     const path=a.getAttribute('href')
@@ -141,8 +141,6 @@ function wire(light){
   $('reset').onclick=nav.reset
   $('manual').onclick=manual
   $('map').onclick=$('minimap').onclick=openMap
-  $('close').onclick=()=>panel.close()
-  panel.onclick=e=>{if(e.target===panel)panel.close()}
   $('about').onclick=visitor.about
   if(!light)return
   $('back-trip').onclick=nav.rejoin
@@ -188,6 +186,13 @@ async function boot(){
   if(!response.ok)throw new Error('Park map '+response.status)
   const park=makePark(await response.json()),routes=makeTrails(park)
   map=atlas(park,$('radar'))
+  // Route links open the map as soon as the road data arrives. Loading the
+  // renderer, geometry and HDR sky must not gate the itinerary or photo guide.
+  $('close').onclick=()=>panel.close()
+  panel.onclick=e=>{if(e.target===panel)panel.close()}
+  visitor=guide({panel,dialog,map,routes,lite:params.has('lite')})
+  const shared=routes.find(r=>r.id===params.get('route'))
+  if(shared)visitor.routePlan(params.get('court')==='outside'&&shared.outside?shared.outside:shared)
   if(params.has('lite'))photoOnly()
   else try{
     const {loadWorld}=await import('./world.js')
@@ -200,10 +205,8 @@ async function boot(){
     photoOnly()
     notify('三维暂不可用，已切换到实拍和路线地图')
   }
-  visitor=guide({panel,dialog,nav,map,routes,lite:!light})
   wire(light)
-  const shared=routes.find(r=>r.id===params.get('route'))
-  if(shared)visitor.routePlan(params.get('court')==='outside'&&shared.outside?shared.outside:shared)
+  visitor.connect(nav,!light)
 }
 boot().catch(err=>{
   console.error(err)
