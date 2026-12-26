@@ -17,6 +17,11 @@
 
 寿皇殿院落未开放时，可选[山下古建院外线](https://songjiao0913-lang.github.io/jingshan-park-3d/?route=garden&court=outside)或[全园串游院外线](https://songjiao0913-lang.github.io/jingshan-park-3d/?route=grand&court=outside)。山下走法避开登山石阶，仍可能有门槛或台阶，未做全程无障碍核验。
 
+<p align="center">
+  <a href="https://songjiao0913-lang.github.io/jingshan-park-3d/?route=axis"><img src="docs/previews/visit-qr.png" width="180" height="180" alt="扫码打开中轴登高路线"></a><br>
+  手机扫码，从南门出发，沿中轴登上万春亭
+</p>
+
 ![中轴登高的纸色路线图、相对高差与停靠站](docs/previews/route.jpg)
 
 1. 点「游览路线」比较进出门、预计用时和相对高差。地图上的数字和下方站名都能点。实线对应公开地图的道路，虚线为推定连接。
