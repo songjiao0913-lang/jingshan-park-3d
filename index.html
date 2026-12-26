@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="theme-color" content="#23332e">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>景山公园 · 三维漫游</title>
+<link rel="icon" href="/seal.svg">
+<link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+<canvas id="world" tabindex="0" aria-label="景山公园三维场景，拖动环绕，滚轮缩放，按 W 进入步行"></canvas>
+<div class="shade"></div>
+<header>
+  <button id="home" aria-label="回到万春亭初始视角" title="回到万春亭">
+    <img src="/seal.svg" alt=""><span>景山公园<small>JINGSHAN PARK</small></span>
+  </button>
+  <nav aria-label="显示设置">
+    <div id="weather-wrap">
+      <button class="glass" id="weather" aria-expanded="false"></button>
+      <div class="menu" id="lights" hidden></div>
+    </div>
+    <button class="round glass" id="manual" data-icon="help" aria-label="操作说明" title="操作说明"></button>
+    <button class="round glass" id="full" data-icon="full" aria-label="全屏" title="全屏"></button>
+  </nav>
+</header>
+<main>
+  <section id="spot" aria-live="polite">
+    <div id="region"></div>
+    <button id="about" aria-label="了解此景点" title="查看景点介绍"><h1></h1><i data-icon="info"></i></button>
+    <div id="eng"></div>
+    <div id="sequence">
+      <button data-icon="left" class="round" id="prev" aria-label="上一景"></button>
+      <div id="number"></div>
+      <button data-icon="right" class="round" id="next" aria-label="下一景"></button>
+    </div>
+  </section>
+  <div id="dock" class="glass">
+    <button id="map" data-icon="map">游览地图</button><span></span>
+    <button id="walk" data-icon="walk">步行漫游</button><span></span>
+    <button id="tour" data-icon="play">自动巡游</button>
+  </div>
+  <button id="minimap" aria-label="打开全园地图" title="打开全园地图">
+    <canvas width="400" height="400" id="radar"></canvas><span>N</span>
+  </button>
+  <div id="tools">
+    <button class="round glass" id="reset" aria-label="重置当前视角" title="重置当前视角 (R)" data-icon="reset"></button>
+    <button class="round glass" id="hide" aria-label="隐藏界面" title="隐藏界面 (H)" data-icon="eye"></button>
+  </div>
+  <div id="stick" aria-label="拖动摇杆前进"><div></div></div>
+</main>
+<button class="round glass" id="show" title="显示界面 (H)" aria-label="显示界面" data-icon="eye"></button>
+<div id="toast" role="status" hidden></div>
+<dialog id="panel"><button data-icon="close" id="close" aria-label="关闭面板"></button><article></article></dialog>
+<a id="credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>
+<div id="loading"><img src="/seal.svg" alt=""><b>景山公园</b><small>JINGSHAN PARK</small><div></div><p>正在载入山水与建筑</p></div>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
