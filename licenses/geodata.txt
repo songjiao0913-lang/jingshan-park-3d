@@ -1,0 +1,13 @@
+park.json vector extract © OpenStreetMap contributors, 2026-12-26.
+https://www.openstreetmap.org/copyright
+Local projection, filtering and rounding by this project. Vector database under ODbL 1.0.
+https://opendatacommons.org/licenses/odbl/1-0/
+Download the derived data at ../data/park.json.
+Includes palace wall segments, a single-ring palace relation and the Guomao
+skyline extract. Source and conversion scripts are available at
+https://github.com/songjiao0913-lang/jingshan-park-3d/tree/main/research/raw
+https://github.com/songjiao0913-lang/jingshan-park-3d/tree/main/scripts
+
+DEM samples from Mapzen Terrain Tiles (terrarium 13/6744/3103), via AWS Open Data.
+https://www.mapzen.com/rights/   https://registry.opendata.aws/terrain-tiles/
+Sources include SRTM and GMTED2010. See research and scripts/map.py for the sample grid.
