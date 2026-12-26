@@ -3,7 +3,7 @@ import {photos} from './photo-index.js'
 import {formatDistance,timeText,sources,enRoute} from './trails.js'
 import {elevation} from './visitor-map.js'
 import {routeCard} from './route-card.js'
-import {asset} from './asset.js'
+import {lightbox,photoKey,viewPhoto} from './photo-viewer.js'
 import {icon} from './icons.js'
 import {beijingDate,visitWindow} from './visit-time.js'
 import {schedule,sunsetStart,validDate,validArrival} from './schedule.js'
@@ -229,24 +229,24 @@ export function guide({panel,dialog,map,routes,lite=false}){
     }
   }
   function photoTrip(route,index,scroll=0){
-    gallery(route.visits[index].spot,0,()=>routePlan(route,index,scroll),{route,index})
+    gallery(route.visits[index].spot,0,()=>routePlan(route,index,scroll),{route,index,scroll})
   }
   function summit(){
     dialog('山顶四望',`<div class="lookout-grid">
       ${[1,16,15,17].map(i=>{
         const s=stops[i],id=s.photos[0]
         return `<div><button data-vista="${i}" class="vista"><img alt="" src="${photos[id].thumb}"><span>${s.name}${icon('arrow')}</span></button>
-          <button data-picture="${i}" aria-label="看${s.name}实拍">${icon('camera')} 实拍</button>
+          <button data-picture="${i}" aria-label="看${s.name}实拍，认地标">${icon('camera')} 认地标</button>
           <small>${credit(id)}</small></div>`
       }).join('')}
-    </div><small class="lookout-note">在万春亭四周换个方向。点画面${lite?'打开实拍':'转到三维视角，点相机放大实拍'}。实拍年份和天气不同。</small>
+    </div><small class="lookout-note">点画面${lite?'打开实拍':'转到三维视角'}。点「认地标」，再选照片下方的名称看位置。照片摄于不同年份。</small>
     <button id="to-peak" class="start">${icon('mountain')}回到万春亭</button>`,'lookout')
     for(const b of panel.querySelectorAll('[data-vista]'))b.onclick=()=>lite?gallery(+b.dataset.vista,0,summit):fly(+b.dataset.vista)
-    for(const b of panel.querySelectorAll('[data-picture]'))b.onclick=()=>gallery(+b.dataset.picture,0,summit)
+    for(const b of panel.querySelectorAll('[data-picture]'))b.onclick=()=>gallery(+b.dataset.picture,0,summit,null,true)
     $('to-peak').onclick=()=>fly(0)
   }
 
-  function gallery(spot=nav.state().idx,page=0,back=null,trip=null){
+  function gallery(spot=nav.state().idx,page=0,back=null,trip=null,identifying=false){
     ++stamp
     const road=pathPhotos[spot]
     const s=road??stops[spot],list=s.photos
@@ -274,58 +274,15 @@ export function guide({panel,dialog,map,routes,lite=false}){
     const title=spot===5?'观德门外':s.name
     const description=spot===5?'实拍取自观德门外，预览路线沿院外小路走。里面是观德殿院落，入内参观请先核对当天开放安排。':s.text
     dialog(title+' · 实拍',`${controls}
-      <div class="lightbox">
-        <div class="photo-scroll" id="photo-scroll" tabindex="0"><img width="${p.w}" height="${p.h}" src="${asset('/visits/'+id+'.jpg')}" alt="${captions[id]??s.name}"></div>
-        ${p.w/p.h>2?'<span class="photo-pan">左右拖动 · 轻点看全图</span>':''}
-        <button id="photo-zoom" aria-label="放大查看" aria-pressed="false">${icon('plus')}</button>
-      </div>
+      ${lightbox(id,p,captions[id]??s.name)}
       <div class="photo-caption"><div><strong>${captions[id]??s.name}</strong>
         <small>${credit(id)} · Wikimedia Commons</small></div>${rotate()}</div>
-      <p>${description}</p>${trip?`<div class="photo-guide"><div><b>${next?'去'+next.name+' · 约 '+formatDistance(next.d-station.d):'终点 · '+station.name}</b><small>${tip}</small></div>
+      ${photoKey(id,description)}${trip?`<div class="photo-guide"><div><b>${next?'去'+next.name+' · 约 '+formatDistance(next.d-station.d):'终点 · '+station.name}</b><small>${tip}</small></div>
         ${lite?'':`<button id="photo-trip-go" class="plain">${icon('orbit')}看三维</button>`}</div>`:''}${bottom}`,'photographs')
-    const frame=$('photo-scroll'),img=frame.firstElementChild
-    img.onerror=()=>{
-      img.onerror=null;img.src=p.thumb
-    }
-    let drag=null
-    function zoom(){
-      const on=frame.classList.toggle('magnify')
-      $('photo-zoom').setAttribute('aria-pressed',String(on))
-      $('photo-zoom').setAttribute('aria-label',on?'缩小查看':'放大查看')
-      $('photo-zoom').innerHTML=icon(on?'minus':'plus')
-      if(on){
-        img.style.width=Math.min(p.w,Math.max(frame.clientWidth*1.66,frame.clientHeight*p.w/p.h))+'px'
-        frame.scrollLeft=(frame.scrollWidth-frame.clientWidth)/2
-        frame.scrollTop=(frame.scrollHeight-frame.clientHeight)/2
-      }else img.style.width=''
-    }
-    function step(n){gallery(spot,(page+n+list.length)%list.length,back,trip)}
+    function step(n){gallery(spot,(page+n+list.length)%list.length,back,trip,showingMarks())}
+    const showingMarks=viewPhoto({id,p,step:list.length>1?step:null,identifying})
     if($('shot-prev')){$('shot-prev').onclick=()=>step(-1);$('shot-next').onclick=()=>step(1)}
-    $('photo-zoom').onclick=zoom
-    if(p.w/p.h>2&&frame.clientWidth*p.h/p.w<frame.clientHeight*.83)zoom()
-    img.draggable=false
-    frame.onpointerdown=e=>{
-      drag={x:e.clientX,y:e.clientY,left:frame.scrollLeft,top:frame.scrollTop}
-      frame.setPointerCapture(e.pointerId)
-    }
-    frame.onpointermove=e=>{
-      if(!drag||!frame.classList.contains('magnify'))return
-      frame.scrollLeft=drag.left+drag.x-e.clientX;frame.scrollTop=drag.top+drag.y-e.clientY
-    }
-    frame.onpointerup=e=>{
-      if(!drag)return
-      const dx=drag.x-e.clientX,dy=drag.y-e.clientY
-      if(Math.abs(dx)+Math.abs(dy)<7)zoom()
-      else if(!frame.classList.contains('magnify')&&list.length>1&&Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy))step(dx>0?1:-1)
-      drag=null
-    }
-    frame.onpointercancel=()=>{drag=null}
-    frame.onkeydown=e=>{
-      if(!frame.classList.contains('magnify')&&list.length>1&&/^Arrow(Left|Right)$/.test(e.code)){
-        e.preventDefault();step(e.code==='ArrowRight'?1:-1);$('photo-scroll').focus()
-      }
-    }
-    for(const b of panel.querySelectorAll('[data-look]'))b.onclick=()=>gallery(+b.dataset.look,0,back,trip)
+    for(const b of panel.querySelectorAll('[data-look]'))b.onclick=()=>gallery(+b.dataset.look,0,back,trip,showingMarks())
     if(trip){
       const {route,index,scroll}=trip
       $('back-plan').onclick=back
@@ -339,15 +296,20 @@ export function guide({panel,dialog,map,routes,lite=false}){
       }
     }else{
       $('photo-back').onclick=back??(()=>routePlan())
-      if(!road)$('photo-go').onclick=()=>lite?openMap():fly(spot)
+      if(!road)$('photo-go').onclick=()=>{
+        if(!lite)return fly(spot)
+        nav.go(spot)
+        openMap()
+      }
     }
   }
 
   function openMap(){
     const {idx,journey}=nav.state()
     if(journey){routePlan(journey.route);return}
-    dialog('游览地图',`<div class="atlas">
-      <canvas aria-label="景山全园地图，选择地标" id="map-view"></canvas>
+    const facing=idx!==0&&compass.includes(idx)
+    dialog('游览地图',`${facing?`<div class="map-facing">${icon('compass')}万春亭 · ${stops[idx].name}</div>`:''}<div class="atlas">
+      <canvas aria-label="景山全园地图，选择地标${facing?'。万春亭，'+stops[idx].name:''}" id="map-view"></canvas>
       <div id="locations">${stops.map((s,i)=>`<button class="${idx===i?'current':''}"><small>${txt('',i+1)}</small>${s.name}</button>`).join('')}</div>
       </div><div class="map-finish"><small>点地图或地名选景 · 仅供行前参考</small><button class="plain" id="pick-route">${icon('route')}游览路线</button></div>`,'map-panel')
     const jump=i=>lite?gallery(i):fly(i)

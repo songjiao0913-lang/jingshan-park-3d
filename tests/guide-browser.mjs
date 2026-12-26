@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict'
 import {launch} from './browser-path.mjs'
+import {landmarks,looks} from '../src/landmarks.js'
+import {stops} from '../src/stops.js'
 
 // Use a local preview server or a deployed subdirectory with JINGSHAN_URL.
 // No debug hooks are required, so this runs against the built site as well.
@@ -41,6 +43,31 @@ async function photo(page){
   assert.match(await img.getAttribute('src'),/visits\/\d+\.jpg/)
   assert.ok(await img.evaluate(i=>i.naturalWidth>=1000))
   await fit(page,'#close')
+}
+// Check against the actual photo rectangle, including letterboxing. A pin
+// inside a scroller can be correct with respect to the page but miss the image.
+async function checkPins(page,marks){
+  const problems=await page.evaluate(marks=>{
+    const q=s=>document.querySelector(s),box=s=>q(s).getBoundingClientRect()
+    const frame=box('#photo-scroll'),pin=q('#photo-pin'),problems=[]
+    const inside=r=>r.left>=frame.left-1&&r.right<=frame.right+1&&r.top>=frame.top-1&&r.bottom<=frame.bottom+1
+    const overlaps=(a,b)=>a.left<b.right&&b.left<a.right&&a.top<b.bottom&&b.top<a.bottom
+    function verify({name,x,y,note}){
+      const point=box('#photo-pin'),label=box('#photo-pin span'),img=box('#photo-scroll img')
+      if(pin.hidden||pin.textContent!==name||q('#photo-description').textContent!==note)problems.push(name+' text')
+      if(!inside(point)||!inside(label))problems.push(name+' clipped')
+      if(['#identify','#photo-zoom'].some(s=>overlaps(box(s),label)))problems.push(name+' overlapped')
+      if(Math.abs(point.x-img.x-x*img.width)>1||Math.abs(point.y-img.y-y*img.height)>1)problems.push(name+' misaligned')
+    }
+    for(const [i,m] of marks.entries()){
+      q('[data-mark="'+i+'"]').click()
+      verify(m)
+      q('#photo-zoom').click()
+      verify(m)
+    }
+    return problems
+  },marks)
+  assert.deepEqual(problems,[],JSON.stringify([page.viewportSize(),await page.getAttribute('#photo-scroll img','src'),problems]))
 }
 try{
   const page=await checkPage({width:390,height:844},'?lite=1&route=garden&court=outside',{isMobile:true,hasTouch:true})
@@ -85,20 +112,46 @@ try{
     for(let i=1;i<=n;i++){
       await photo(page)
       assert.equal(await txt('.trip-photos span'),i+' / '+n)
+      if(key==='axis'&&i===2){
+        await click('#identify')
+        await checkPins(page,landmarks[52509836])
+        await click('#identify')
+      }
       await click('#trip-next')
     }
   }
   await click('#close')
   await click('#lookouts')
   await click('[data-picture="1"]')
-  for(const id of [1,16,15,17,0]){
-    await click('[data-look="'+id+'"]')
-    await photo(page)
-    const zoom=()=>page.getAttribute('#photo-zoom','aria-pressed')
-    const before=await zoom()
-    await click('#photo-zoom')
-    assert.notEqual(await zoom(),before)
+  assert.equal(await txt('#photo-pin'),'神武门')
+  await click('[data-mark="2"]')
+  const crop=()=>page.locator('#photo-scroll').evaluate(f=>[f.scrollTop,f.scrollLeft,f.scrollWidth])
+  const before=await crop()
+  await click('#identify')
+  assert.ok(await page.locator('#photo-pin').isHidden())
+  assert.deepEqual(await crop(),before)
+  await click('#identify')
+  assert.equal(await txt('#photo-pin'),'筒子河')
+  for(const [width,height] of [[320,568],[390,844],[844,390],[1440,900]]){
+    await page.setViewportSize({width,height})
+    for(const i of looks.values()){
+      await click('[data-look="'+i+'"]')
+      for(const [n,id] of stops[i].photos.entries()){
+        if(n)await click('#shot-next')
+        await photo(page)
+        assert.match(await page.getAttribute('#photo-scroll img','src'),new RegExp('/'+id+'\\.jpg$'))
+        await checkPins(page,landmarks[id])
+      }
+    }
   }
+  await page.setViewportSize({width:390,height:844})
+  await click('#photo-back')
+  assert.equal(await txt('#panel-title'),'山顶四望')
+  await click('[data-picture="16"]')
+  await click('#identify')
+  await click('[data-look="1"]')
+  assert.equal(await page.getAttribute('#identify','aria-pressed'),'false')
+  console.log('Photo targets, zoom, hide, direction and pin position OK')
   await click('#close')
   await click('#tips')
   await page.fill('#trip-date','2026-12-21')
@@ -112,6 +165,8 @@ try{
   await click('#locations button:nth-child(12)')
   await photo(page)
   await click('#photo-go')
+  assert.match(await txt('#locations .current'),/东门/)
+  assert.equal(await page.locator('.map-facing').count(),0)
   await click('#pick-route')
   await click('[data-trail="grand"]')
   await click('#plan-time')
@@ -162,6 +217,21 @@ try{
   console.log('Sunset plan and shared courtyard alternative round-trip OK')
   const paths=await page.evaluate(()=>performance.getEntriesByType('resource').map(r=>new URL(r.name).pathname))
   assert.deepEqual(paths.filter(s=>/three[-.]|\.hdr|world[-.]|WebGLRenderer/.test(s)),[])
+  await page.goto(new URL('?lite=1&look=south',root).href)
+  await page.waitForSelector('dialog[open] #identify[aria-pressed=true]')
+  await photo(page)
+  assert.equal(await txt('#photo-pin'),'神武门')
+  await click('#photo-go')
+  assert.match(await txt('.map-facing'),/南望故宫/)
+  assert.match(await txt('#locations .current'),/南望故宫/)
+  await click('#locations button:nth-child(17)')
+  await click('#photo-go')
+  assert.match(await txt('.map-facing'),/西望白塔/)
+  await click('#close')
+  await click('#photos')
+  assert.match(await txt('#panel-title'),/西望白塔/)
+  await click('[data-look="1"]')
+  assert.equal(await page.getAttribute('#identify','aria-pressed'),'false')
   await page.close()
   console.log('Four photo walks, compass, date and alternate route OK')
   // Hold the entire 3D bundle back. Map, card, photos and cancel must work,

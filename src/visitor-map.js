@@ -147,12 +147,23 @@ export function visitorMap(park){
         type(ctx,label,lx,lz,size,'#4c5d47','#f1eed8')
         continue
       }
+      if(!route&&spot===0&&active&&focus!==0){
+        // The four photographs share one summit. Indicate which way to look
+        // with the azimuth of the corresponding 3D view in park coordinates.
+        const {eye,aim}=stops[focus]
+        ctx.save();ctx.translate(x,z);ctx.rotate(Math.atan2(aim[2]-eye[2],aim[0]-eye[0]))
+        stroke(ctx,[[15,0],[55,-18],[55,18],[15,0]],'#af401b44',1,'#dd782637')
+        const arrow=[[21,-9],[42,0],[21,9],[26,0],[21,-9]]
+        stroke(ctx,arrow,paper,2.5,vermilion)
+        ctx.restore()
+      }
       if(active)dot(ctx,x,z,19,'#e6492336',vermilion,1.5)
       dot(ctx,x,z,route?13:active?11:8.5,active?ink:vermilion,paper,2)
       if(route)type(ctx,k+1,x,z+.3,15,'#fff9e9',null)
       if(spot===13)stroke(ctx,[[x,z+15],[192,97]],'#7f6748',1.2)
-      type(ctx,label,lx,lz,size,active?vermilion:ink)
-      hits.push({x,z,lx,lz,w:label.length*size/2,value:route?k:spot})
+      const labelZ=!route&&spot===0&&focus===15?z+32:lz
+      type(ctx,label,lx,labelZ,size,active?vermilion:ink)
+      hits.push({x,z,lx,lz:labelZ,w:label.length*size/2,value:route?k:spot})
     }
     if(here!=null&&route){
       const p=route.sample(here)

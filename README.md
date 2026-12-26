@@ -27,7 +27,7 @@
 1. 点「游览路线」比较进出门、预计用时和相对高差。地图上的数字和下方站名都能点。实线对应公开地图的道路，虚线为推定连接。
 2. 选「设置入园时间」，填写日期和北京时间。想在万春亭等日落，可点「按日落安排」。系统根据预计登顶、等候、离园和院落常规开放时间提示冲突。时长含短暂停留，排队和长时间拍摄需另留时间。
 3. 点「看路况」或站点旁的相机看现场照片。点「开始预览」沿路前进，可拖动进度、切换速度、暂停环看。速度为动画速度。开启减少动态效果时默认停在起点。
-4. 到中峰打开「山顶四望」，选方向查看远景。看完可点左上角的路线名，回到刚才的位置。
+4. 到中峰打开「山顶四望」，点画面转向，或点「认地标」在实拍上找建筑。看完可点左上角的路线名，回到刚才的位置。
 5. 点「存图」下载地图和逐站提示，或在手机上长按保存。图上的二维码和「复制路线」都会保留日期、入园时间和院外选择。分享链接先显示地图和站点，等待三维载入时也能选路、查看实拍和存图。
 
 | 手机选路 | 从南门看山顶 | 辑芳亭下的三维视角 | 辑芳亭现场照片 |
@@ -37,6 +37,16 @@
 [南望故宫](docs/previews/palace.jpg) · [林间石阶](docs/previews/forest-path.jpg) · [晴昼](docs/previews/light.jpg) · [山顶四望](docs/previews/four-views.jpg) · [初版对照](docs/previews/wanchun.png)
 
 这是独立制作的行前预览。开放、预约、限流与单向通行请以[景山公园](https://www.bjjspark.cn/)当日公告和现场指示为准。网页不采集定位，也不提供实时导航、人流或天气。
+
+## 站在万春亭，远处是什么
+
+[南望故宫](https://songjiao0913-lang.github.io/jingshan-park-3d/?lite=1&look=south)　·　[西望白塔](https://songjiao0913-lang.github.io/jingshan-park-3d/?lite=1&look=west)　·　[北眺鼓楼](https://songjiao0913-lang.github.io/jingshan-park-3d/?lite=1&look=north)　·　[东望国贸](https://songjiao0913-lang.github.io/jingshan-park-3d/?lite=1&look=east)　·　[看万春亭细部](https://songjiao0913-lang.github.io/jingshan-park-3d/?lite=1&look=peak)
+
+试试从神武门的三个门洞开始。点「宫城中轴」往远处看，再点「筒子河」找城墙脚下的水面。点「隐藏标注」可以在同一处看清原图。换到其他方向，图文版点「查看地图」有箭头提示朝向，三维版则可以点「到这里看三维」。
+
+[![南望故宫实拍中的神武门，Han Zheng，CC BY-SA 2.0](docs/previews/landmarks.jpg)](https://songjiao0913-lang.github.io/jingshan-park-3d/?look=south)
+
+上图为网页截图，照片来自 [Han Zheng](https://commons.wikimedia.org/wiki/File:%E6%99%AF%E5%B1%B1%E5%85%AC%E5%9B%AD_(19687188164)_-_panorama.jpg)，[CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/)。20 张实拍上共有 57 处位置标注。照片保留各自拍摄年份，远处楼群及近景树木与今天可能不同。
 
 ## 看哪边有夕阳
 

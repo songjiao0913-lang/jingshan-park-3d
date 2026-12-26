@@ -7,6 +7,7 @@ import {solarPanel} from './sun-panel.js'
 import {makeTrails,speeds} from './trails.js'
 import {guide,credit} from './guide.js'
 import {photos} from './photo-index.js'
+import {looks} from './landmarks.js'
 import './guide.css'
 
 const $=id=>document.getElementById(id)
@@ -227,7 +228,9 @@ async function boot(){
   }
   wire(light)
   visitor.connect(nav,!light,solar?.open)
-  if(!shared&&params.get('sun')==='evening'){
+  const look=looks.get(params.get('look'))
+  if(!shared&&look!==undefined)visitor.gallery(look,0,visitor.summit,null,true)
+  else if(!shared&&params.get('sun')==='evening'){
     if(light)solar.open(visitor.lightingTime().day,true)
     else visitor.gallery(16)
   }

@@ -60,6 +60,19 @@
 
 周边建筑中有 393 条附带高度、屋顶、楼层或墙体属性。国贸方向使用[单独的 OSM 范围](https://api.openstreetmap.org/api/0.6/map?bbox=116.444,39.903,116.465,39.918)，[提取脚本](../scripts/skyline.py)将其中 37 条塔楼的平面位置、尺度和高度信息存为[简化数据](../research/raw/guomao.json)。中国尊外形参考 [KPF](https://www.kpf.com/news/citic-tower-is-one-of-beijings-most-significant-contemporary-buildings-says-dezeen)。塔楼之间、地图边界外的城区为示意体量，树高、视线和雾效只能表现大致层次。
 
+## 如何在实拍里认景
+
+[实拍标注](../src/landmarks.js)把照片左上角作为原点，按原图宽高的比例记录位置。同一地标在每张图片上单独判读。20 张照片包含 57 处标注，涵盖万春亭、四面远眺和南门内的绮望楼。[相册](../src/photo-viewer.js)把标签放在独立的网页图层，放大、拖动和转屏时随图定位。标注只说明这张照片里看到的位置，不能用于现场定位。
+
+| 看向哪里 | 核对依据与边界 |
+| --- | --- |
+| 南 | 用[神武门](https://www.dpm.org.cn/explore/building/236456.html)和[护城河](https://www.dpm.org.cn/explore/building/236508.html)辨认宫城北界。视线沿中轴延伸，多层屋顶互相遮挡，标注只指示方向。远处弧顶参照[北京市住建委资料](https://zjw.beijing.gov.cn/bjjs/gcjs/sznj/zjcg/sz/10934391/2021020215490162055.pdf#page=87)中的国家大剧院位置和外形 |
+| 西 | 参照[北京市公园管理中心](https://gygl.beijing.gov.cn/whgy/whgy_wsgc/201912/t20191206_885792.html)所述白塔和琼华岛的关系。在原图可见湖面时另外标注水面 |
+| 北 | 对照[寿皇殿建筑群](https://gygl.beijing.gov.cn/whgy/whgy_wsgc/201912/t20191206_885471.html)与[山顶远眺方位](https://www.beijing.gov.cn/fuwu/bmfw/sy/jrts/202501/t20250130_4002077.html)。沿街道尽头指认鼓楼，未把更远处的钟楼单独标出 |
+| 东 | 依据[国贸大厦 A 座](https://www.cwtc.com/shop/detail/668.html)及[央视总部大楼](https://www.oma.com/projects/cctv-headquarters)的外观、年代和相对位置识别 2015 年的照片。2016 年的另一幅远景只标出国贸方向和近处亭顶。两幅照片均早于今日天际线 |
+
+[地图箭头](../src/visitor-map.js)取三维机位到目标的平面朝向，表示相应方向从万春亭看过去的大致视线。原照片的焦距、俯仰和站位各不相同。
+
 ## 离线复现
 
 在项目根目录安装 [Python 依赖](../scripts/requirements.txt) 后，可用 `python3 scripts/map.py` 重建场景数据，用 `python3 scripts/gallery.py` 重建图库和署名。运行 `python3 scripts/visitor_photos.py` 可核验预览照片并更新署名。三者默认只读本地输入。另有 `scripts/commons.py` 用于联网更新，直接运行会改写元数据快照，传入一个或多个页面 ID 则只下载相应的许可匹配缩略图。更新时要重新核查作者字段和许可。
