@@ -291,8 +291,15 @@ export function guide({panel,dialog,map,routes,lite=false}){
       if(!lite)$('photo-trip-go').onclick=e=>{
         if(lite||defer(e.currentTarget))return
         close()
-        if(station.spot===spot)nav.follow(route,index,false)
-        else nav.explore(spot)
+        // A visitor may switch to another compass view before the very
+        // first 3D preview. Establish the return station before leaving it.
+        const {journey,excursion}=nav.state(),saved=journey??excursion
+        if(saved?.route!==route)nav.follow(route,index,false)
+        else{
+          if(excursion)nav.rejoin()
+          if(saved.index!==index||station.spot===spot&&saved.movingBetween)nav.visit(index)
+        }
+        if(station.spot!==spot)nav.explore(spot)
       }
     }else{
       $('photo-back').onclick=back??(()=>routePlan())
